@@ -1,0 +1,63 @@
+# StoryCast True PROD — Multi-stage Docker image (Node 20 + FFmpeg + DejaVu fonts)
+# Build context: _APPS/p2v-stream
+
+FROM node:20-bookworm-slim AS builder
+WORKDIR /app
+
+# Copy workspace manifests
+COPY package.json package-lock.json* ./
+COPY packages/core/package.json ./packages/core/package.json
+COPY apps/storycast/package.json ./apps/storycast/package.json
+COPY apps/reelcast/package.json ./apps/reelcast/package.json
+COPY apps/lookbook-studio/package.json ./apps/lookbook-studio/package.json
+
+RUN npm ci || npm install
+
+# Copy core + storycast source and public assets
+COPY packages/core ./packages/core
+COPY apps/storycast ./apps/storycast
+COPY LOCKS.md ./LOCKS.md
+
+# Build shared core and StoryCast production bundle
+RUN npm --workspace @p2v/core run build
+RUN npm --workspace @p2v/storycast run build
+
+FROM node:20-bookworm-slim AS runner
+WORKDIR /app
+
+# Install FFmpeg (Stage 4 Zero-NLE assembly), DejaVu fonts (title cards), and curl (healthcheck)
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3093
+ENV HOSTNAME=0.0.0.0
+ENV P2V_DATA_DIR=/data
+ENV REQUIRE_LIVE_STRIPE=true
+
+# Copy workspace dependencies and built outputs
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/packages/core/package.json ./packages/core/package.json
+COPY --from=builder /app/packages/core/dist ./packages/core/dist
+COPY --from=builder /app/apps/storycast/package.json ./apps/storycast/package.json
+COPY --from=builder /app/apps/storycast/.next ./apps/storycast/.next
+COPY --from=builder /app/apps/storycast/public ./apps/storycast/public
+COPY --from=builder /app/LOCKS.md ./LOCKS.md
+
+# Copy premade studio location plates and licensed seasonal audio beds
+COPY assets/plates ./assets/plates
+COPY assets/audio ./assets/audio
+
+# Ensure persistent data directory exists
+RUN mkdir -p /data/media
+
+EXPOSE 3093
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD curl -fsS "http://127.0.0.1:${PORT:-3093}/api/health" || exit 1
+
+WORKDIR /app/apps/storycast
+CMD ["sh", "-c", "npx next start -H 0.0.0.0 -p ${PORT:-3093}"]

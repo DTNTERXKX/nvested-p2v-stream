@@ -1,0 +1,22 @@
+# Dependencies & build artifacts
+node_modules/
+apps/*/.next/
+packages/*/dist/
+*.tsbuildinfo
+
+# Local runtime state & secrets (NEVER commit)
+.p2v-data/
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+
+# Scratch/test media (keep intentional PROD sizzles, audio beds, plates, and Leo sample PDFs)
+sample_pack/
+marketing/
+*.mp4
+!apps/storycast/public/media/hero-sizzle.mp4
+!apps/lookbook-studio/public/media/hero-sizzle.mp4
+!apps/reelcast/public/media/hero-sizzle.mp4

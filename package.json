@@ -1,0 +1,19 @@
+{
+  "name": "nvested-p2v-stream",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NVESTED REALITY LLC / ONE CREW dual-app photo-to-video platform (ReelCast B2C + Lookbook Studio B2B) over a shared 4-stage headless backend.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:reelcast": "npm --workspace @p2v/reelcast run dev",
+    "dev:lookbook": "npm --workspace @p2v/lookbook-studio run dev",
+    "dev:storycast": "npm --workspace @p2v/storycast run dev",
+    "build": "npm --workspace @p2v/core run build && npm --workspace @p2v/reelcast run build && npm --workspace @p2v/lookbook-studio run build && npm --workspace @p2v/storycast run build",
+    "typecheck": "npm --workspace @p2v/core run typecheck && npm --workspace @p2v/reelcast run typecheck && npm --workspace @p2v/lookbook-studio run typecheck && npm --workspace @p2v/storycast run typecheck",
+    "test:pipeline": "npm --workspace @p2v/core run test:pipeline",
+    "seed:samples": "npm --workspace @p2v/core run seed:samples"
+  }
+}

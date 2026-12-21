@@ -1,0 +1,115 @@
+services:
+  - type: web
+    name: casualmemories-prod
+    runtime: docker
+    dockerfilePath: ./Dockerfile.storycast
+    dockerContext: .
+    plan: standard
+    healthCheckPath: /api/health
+    disk:
+      name: casualmemories-data
+      mountPath: /data
+      sizeGB: 20
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: P2V_DATA_DIR
+        value: /data
+      - key: REQUIRE_LIVE_STRIPE
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: HF_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_STORY_1499
+        value: price_1Un8rRR3vELFh5zjVcQeNpmu
+      - key: STRIPE_PRICE_STORY_2499
+        value: price_1Un8rSR3vELFh5zjXUYJeVDj
+      - key: STRIPE_PRICE_STORY_2999
+        value: price_1Un90gR3vELFh5zjCdtbbOBn
+      - key: STRIPE_PRICE_STORY_3499
+        value: price_1Un8rTR3vELFh5zjWFEeinUa
+      - key: STRIPE_PRICE_STORY_HARDCOVER_3999
+        value: price_1Un90hR3vELFh5zj77fY8xfh
+      - key: LULU_CONTACT_EMAIL
+        value: admin@nvestedreality.com
+      - key: LULU_USE_SANDBOX
+        value: "false"
+      - key: LULU_API_BASE64
+        sync: false
+      - key: ADMIN_ACCESS_TOKEN
+        sync: false
+
+  - type: web
+    name: runwayloom-prod
+    runtime: docker
+    dockerfilePath: ./Dockerfile.lookbook
+    dockerContext: .
+    plan: standard
+    healthCheckPath: /api/health
+    disk:
+      name: runwayloom-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: P2V_DATA_DIR
+        value: /data
+      - key: REQUIRE_LIVE_STRIPE
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: HF_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_B2B_STARTER_49
+        value: price_1UnjPsR3vELFh5zjwkUUiIKn
+      - key: STRIPE_PRICE_B2B_GROWTH_99
+        value: price_1UnjPtR3vELFh5zjfkA2smF7
+      - key: STRIPE_PRICE_B2B_AGENCY_249
+        value: price_1UnjPuR3vELFh5zj9VkiDCNm
+      - key: ADMIN_ACCESS_TOKEN
+        sync: false
+
+  - type: web
+    name: popcornsnap-prod
+    runtime: docker
+    dockerfilePath: ./Dockerfile.reelcast
+    dockerContext: .
+    plan: standard
+    healthCheckPath: /api/health
+    disk:
+      name: popcornsnap-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: P2V_DATA_DIR
+        value: /data
+      - key: REQUIRE_LIVE_STRIPE
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: HF_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_B2C_MINI_999
+        value: price_1UnjPqR3vELFh5zjIBjYMIcI
+      - key: STRIPE_PRICE_B2C_PACK_1499
+        value: price_1UnjPrR3vELFh5zjKqMB0r7h
+      - key: STRIPE_PRICE_B2C_VIP_3900
+        value: price_1UnjPsR3vELFh5zjeTAOvkYH
+      - key: ADMIN_ACCESS_TOKEN
+        sync: false

@@ -1,0 +1,52 @@
+# Lookbook Studio True PROD — Multi-stage Docker image (Node 20 + FFmpeg + DejaVu fonts)
+FROM node:20-bookworm-slim AS builder
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+COPY packages/core/package.json ./packages/core/package.json
+COPY apps/lookbook-studio/package.json ./apps/lookbook-studio/package.json
+COPY apps/reelcast/package.json ./apps/reelcast/package.json
+COPY apps/storycast/package.json ./apps/storycast/package.json
+
+RUN npm ci || npm install
+
+COPY packages/core ./packages/core
+COPY apps/lookbook-studio ./apps/lookbook-studio
+COPY LOCKS.md ./LOCKS.md
+
+RUN npm --workspace @p2v/core run build
+RUN npm --workspace @p2v/lookbook-studio run build
+
+FROM node:20-bookworm-slim AS runner
+WORKDIR /app
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3092
+ENV HOSTNAME=0.0.0.0
+ENV P2V_DATA_DIR=/data
+ENV REQUIRE_LIVE_STRIPE=true
+
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/packages/core/package.json ./packages/core/package.json
+COPY --from=builder /app/packages/core/dist ./packages/core/dist
+COPY --from=builder /app/apps/lookbook-studio/package.json ./apps/lookbook-studio/package.json
+COPY --from=builder /app/apps/lookbook-studio/.next ./apps/lookbook-studio/.next
+COPY --from=builder /app/apps/lookbook-studio/public ./apps/lookbook-studio/public
+COPY --from=builder /app/LOCKS.md ./LOCKS.md
+
+COPY assets/audio ./assets/audio
+RUN mkdir -p /data/media
+
+EXPOSE 3092
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD curl -fsS "http://127.0.0.1:${PORT:-3092}/api/health" || exit 1
+
+WORKDIR /app/apps/lookbook-studio
+CMD ["sh", "-c", "npx next start -H 0.0.0.0 -p ${PORT:-3092}"]

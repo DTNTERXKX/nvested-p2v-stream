@@ -1,0 +1,747 @@
+:root {
+  --bg: #0e1020;
+  --bg-deep: #090b16;
+  --panel: #171a30;
+  --panel-soft: #202442;
+  --ink: #fffaf0;
+  --muted: #b5bdd6;
+  --pop-red: #ff4757;
+  --pop-red-dark: #d93242;
+  --butter: #ffcf56;
+  --butter-soft: rgba(255, 207, 86, 0.22);
+  --teal: #38e4c8;
+  --line: rgba(255, 250, 240, 0.13);
+  --font-display: "Bricolage Grotesque", Georgia, sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at 20% 0%, #261d46 0%, var(--bg) 48%, var(--bg-deep) 100%);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Twinkling cinema sparkles backdrop */
+.ps-sparkles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(2.5px 2.5px at 12% 18%, rgba(255, 207, 86, 0.72) 50%, transparent 100%),
+    radial-gradient(2px 2px at 34% 62%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(3px 3px at 74% 24%, rgba(255, 71, 87, 0.65) 50%, transparent 100%),
+    radial-gradient(2px 2px at 88% 72%, rgba(56, 228, 200, 0.6) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 56% 14%, rgba(255, 207, 86, 0.55) 50%, transparent 100%);
+  background-size: 460px 460px;
+  animation: ps-float-stars 24s linear infinite;
+}
+
+@keyframes ps-float-stars {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-460px);
+  }
+}
+
+.rc-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 20px 84px;
+}
+
+.rc-topbar {
+  position: sticky;
+  top: 14px;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: rgba(20, 23, 44, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 207, 86, 0.36);
+  margin-bottom: 24px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+.rc-brand {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rc-brand-pop {
+  display: inline-block;
+  animation: ps-pop-bounce 2.4s ease-in-out infinite;
+}
+
+@keyframes ps-pop-bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-6deg);
+  }
+}
+
+.rc-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rc-nav a:hover {
+  color: var(--butter);
+}
+
+/* Playful Cinema Marquee Hero */
+.ps-hero {
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  gap: 30px;
+  align-items: center;
+  background: linear-gradient(135deg, #211942 0%, #151933 60%, #1d1530 100%);
+  border: 2px solid rgba(255, 207, 86, 0.55);
+  border-radius: 28px;
+  padding: 40px 36px;
+  margin-bottom: 20px;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(255, 207, 86, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 940px) {
+  .ps-hero {
+    grid-template-columns: 1fr;
+    padding: 26px 22px;
+  }
+}
+
+.ps-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.5vw, 54px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 14px 0 14px;
+}
+
+.ps-hero h1 span {
+  color: var(--butter);
+}
+
+.ps-hero p {
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 540px;
+  margin: 0;
+}
+
+/* Glowing Marquee Poster Stage */
+.ps-marquee-frame {
+  position: relative;
+  padding: 12px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #2c214f 0%, #181c36 100%);
+  border: 2px dashed rgba(255, 207, 86, 0.72);
+  box-shadow: 0 0 36px rgba(255, 207, 86, 0.2), 0 22px 48px rgba(0, 0, 0, 0.5);
+}
+
+.ps-stage {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: #090b16;
+}
+
+.ps-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.ps-slide.active {
+  opacity: 1;
+}
+
+.ps-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: ps-zoom-pan 8.5s ease-in-out infinite alternate;
+}
+
+@keyframes ps-zoom-pan {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(1%, -1%, 0);
+  }
+}
+
+.ps-stage-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 11, 22, 0.35) 0%, transparent 35%, transparent 62%, rgba(9, 11, 22, 0.86) 100%);
+  pointer-events: none;
+}
+
+.ps-now-showing {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  background: var(--pop-red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(255, 71, 87, 0.45);
+  animation: ps-pop-bounce 3s ease-in-out infinite;
+}
+
+.ps-stage-footer {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.ps-stage-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.ps-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.ps-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  padding: 0;
+  border: none;
+  background: rgba(255, 255, 255, 0.34);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.ps-dot.active {
+  width: 26px;
+  background: var(--butter);
+}
+
+/* 35mm Cinema Filmstrip Ticker */
+.ps-filmstrip {
+  overflow: hidden;
+  border-top: 4px dashed rgba(255, 207, 86, 0.45);
+  border-bottom: 4px dashed rgba(255, 207, 86, 0.45);
+  background: rgba(12, 14, 28, 0.85);
+  padding: 11px 0;
+  margin-bottom: 24px;
+}
+
+.ps-filmstrip-track {
+  display: flex;
+  gap: 36px;
+  width: max-content;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--butter);
+  animation: ps-marquee 22s linear infinite;
+}
+
+@keyframes ps-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.rc-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.rc-pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 207, 86, 0.3);
+  color: #fff6e0;
+}
+
+.rc-card {
+  background: rgba(23, 26, 48, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 30px;
+  margin-bottom: 24px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+}
+
+.rc-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--butter);
+  background: var(--butter-soft);
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.rc-card h2 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.rc-sub {
+  color: var(--muted);
+  margin: 0 0 20px;
+  font-size: 14.5px;
+}
+
+.rc-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.rc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+/* Movie Poster Theme Cards */
+.rc-theme-card {
+  text-align: left;
+  background: var(--panel-soft);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rc-theme-card:hover {
+  transform: translateY(-4px) rotate(-0.4deg);
+  border-color: var(--butter);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.4);
+}
+
+.rc-theme-card.active {
+  border-color: var(--pop-red);
+  box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.35);
+}
+
+.rc-poster-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0b0d1a;
+}
+
+.rc-poster-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.rc-theme-card:hover .rc-poster-img img {
+  transform: scale(1.07);
+}
+
+.rc-theme-body {
+  padding: 15px 16px 17px;
+}
+
+.rc-format-box {
+  height: 110px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 207, 86, 0.45);
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.rc-frame-tall {
+  width: 52px;
+  height: 86px;
+  border-radius: 9px;
+  border: 2px solid var(--butter);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.rc-frame-wide {
+  width: 140px;
+  height: 78px;
+  border-radius: 9px;
+  border: 2px solid var(--butter);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Ticket-Stub Pricing Cards */
+.rc-bundle-card {
+  background: var(--panel-soft);
+  border: 2px dashed rgba(255, 250, 240, 0.18);
+  border-radius: 20px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.rc-bundle-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--butter);
+}
+
+.rc-bundle-card.selected {
+  border-style: solid;
+  border-color: var(--butter);
+  background: linear-gradient(160deg, #27224d 0%, #1a1e3b 100%);
+  box-shadow: 0 0 0 3px rgba(255, 207, 86, 0.26);
+}
+
+.rc-bundle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.rc-bundle-price {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  margin: 6px 0 12px;
+  color: var(--butter);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge.warm {
+  background: var(--butter-soft);
+  color: var(--butter);
+}
+
+.badge.paid {
+  background: rgba(56, 228, 200, 0.2);
+  color: var(--teal);
+}
+
+.rc-dropzone {
+  border: 2px dashed rgba(255, 207, 86, 0.55);
+  border-radius: 18px;
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.03);
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.rc-dropzone.dragging {
+  border-color: var(--pop-red);
+  background: rgba(255, 71, 87, 0.12);
+}
+
+.rc-thumbs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.rc-thumb {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.rc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rc-thumb button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  border-radius: 999px;
+}
+
+.rc-still-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.rc-still-tile {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rc-still-tile.selected {
+  border-color: var(--butter);
+  box-shadow: 0 0 0 3px rgba(255, 207, 86, 0.3);
+}
+
+.rc-still-tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  object-fit: cover;
+}
+
+.rc-still-tile.wide img {
+  aspect-ratio: 16 / 9;
+}
+
+.rc-still-meta {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.rc-placeholder {
+  border-radius: 20px;
+  border: 2px dashed rgba(255, 207, 86, 0.6);
+  background: linear-gradient(135deg, #1d183b 0%, #0d1022 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px;
+  gap: 12px;
+  max-width: 540px;
+  min-height: 280px;
+}
+
+.rc-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--butter);
+  animation: rc-spin 0.85s linear infinite;
+}
+
+@keyframes rc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rc-progress {
+  width: 100%;
+  max-width: 320px;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.rc-progress > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pop-red), var(--butter));
+  transition: width 0.5s ease;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e4e8f5;
+  margin: 12px 0 6px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #0f1224;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-weight: 800;
+  font-size: 14px;
+  font-family: inherit;
+  background: linear-gradient(180deg, #ff5d6c 0%, var(--pop-red) 100%);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(255, 71, 87, 0.32);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+}
+
+button:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--pop-red) 0%, var(--pop-red-dark) 100%);
+  transform: translateY(-2px) scale(1.01);
+}
+
+button.butter-btn {
+  background: linear-gradient(180deg, #ffe07d 0%, var(--butter) 100%);
+  color: #141222;
+  box-shadow: 0 8px 20px rgba(255, 207, 86, 0.3);
+}
+
+button.secondary {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--line);
+  color: #fff;
+  box-shadow: none;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.rc-status {
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: rgba(255, 207, 86, 0.16);
+  border: 1px solid rgba(255, 207, 86, 0.45);
+  color: #ffe8a6;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.rc-mini-card {
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.rc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.rc-table th,
+.rc-table td {
+  text-align: left;
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rc-footer {
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.rc-footer a {
+  color: var(--butter);
+  text-decoration: underline;
+}

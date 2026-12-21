@@ -1,0 +1,16 @@
+node_modules
+.p2v-data
+apps/*/.next
+packages/*/dist
+.git
+.env
+.env.*
+!.env.example
+marketing
+sample_pack
+scripts
+*.log
+*.mp4
+!apps/storycast/public/media/hero-sizzle.mp4
+!apps/lookbook-studio/public/media/hero-sizzle.mp4
+!apps/reelcast/public/media/hero-sizzle.mp4

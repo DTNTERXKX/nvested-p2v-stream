@@ -244,12 +244,19 @@ export default function RunwayStage3D({
 
     // 4. Flanking 3D Floating Editorial Lookbook Frames (exact natural aspect ratio per image!)
     const texLoader = new THREE.TextureLoader();
-    const lookFrames: Array<{ group: THREE.Group; baseX: number; baseZ: number; phase: number }> = [];
+    const lookFrames: Array<{
+      group: THREE.Group;
+      baseX: number;
+      baseY: number;
+      baseZ: number;
+      baseRotY: number;
+      phase: number;
+    }> = [];
     const frameSpecs = [
-      { x: -4.4, z: 2.0, rotY: 0.36, w: 1.48, h: 2.62 }, // b2b-crosswalk-stride (756x1344 portrait)
-      { x: 4.5, z: 1.5, rotY: -0.36, w: 2.66, h: 1.50 }, // b2b-studio-strobe (1344x756 16:9)
-      { x: -5.0, z: -5.8, rotY: 0.24, w: 2.66, h: 1.50 }, // b2b-macro-texture (1344x756 16:9)
-      { x: 5.0, z: -6.2, rotY: -0.24, w: 2.66, h: 1.50 }  // b2b-3hook-matrix (1344x756 16:9)
+      { x: -4.4, y: 1.95, z: 2.0, rotY: 0.36, w: 1.48, h: 2.62 }, // b2b-crosswalk-stride (756x1344 portrait)
+      { x: 4.5, y: 1.95, z: 1.5, rotY: -0.36, w: 2.66, h: 1.50 }, // b2b-studio-strobe (1344x756 16:9)
+      { x: -5.0, y: 1.95, z: -5.8, rotY: 0.24, w: 2.66, h: 1.50 }, // b2b-macro-texture (1344x756 16:9)
+      { x: 5.0, y: 1.95, z: -6.2, rotY: -0.24, w: 2.66, h: 1.50 }  // b2b-3hook-matrix (1344x756 16:9)
     ];
 
     LOOK_TEXTURES.forEach((url, idx) => {
@@ -271,10 +278,17 @@ export default function RunwayStage3D({
       );
       border.position.z = -0.025;
       g.add(card, border);
-      g.position.set(spec.x, 1.95, spec.z);
+      g.position.set(spec.x, spec.y, spec.z);
       g.rotation.y = spec.rotY;
       scene.add(g);
-      lookFrames.push({ group: g, baseX: spec.x, baseZ: spec.z, phase: idx * 1.4 });
+      lookFrames.push({
+        group: g,
+        baseX: spec.x,
+        baseY: spec.y,
+        baseZ: spec.z,
+        baseRotY: spec.rotY,
+        phase: idx * 1.4
+      });
     });
 
     // 5. Paparazzi Strobe Flash Pit (radial flare texture + point lights)
@@ -397,13 +411,31 @@ export default function RunwayStage3D({
         cone.rotation.x = Math.cos(t * 0.4 + idx) * 0.08;
       });
 
-      // Floating 3D editorial lookbook frames
+      // Floating 3D editorial lookbook frames: selected look glides cinematically to center forefront!
+      const ease = 1 - Math.pow(0.015, dt);
+      const hasFeaturedLook = activeLookRef.current >= 0;
+
+      // Gently pull the background cinema screen slightly further back when a Look takes center forefront
+      const targetScreenZ = hasFeaturedLook ? -4.4 : -2.6;
+      monolithGroup.position.z += (targetScreenZ - monolithGroup.position.z) * ease;
+
       lookFrames.forEach((lf, idx) => {
-        const isActive = activeLookRef.current === idx;
-        lf.group.position.y = 1.85 + Math.sin(t * 0.8 + lf.phase) * 0.1 + (isActive ? 0.18 : 0);
-        const targetScale = isActive ? 1.08 : 0.96;
-        lf.group.scale.x += (targetScale - lf.group.scale.x) * 0.08;
-        lf.group.scale.y += (targetScale - lf.group.scale.y) * 0.08;
+        const isFeatured = activeLookRef.current === idx;
+        const targetX = isFeatured ? 0 : lf.baseX;
+        const targetY = isFeatured
+          ? 2.45 + Math.sin(t * 0.9) * 0.04
+          : lf.baseY + Math.sin(t * 0.8 + lf.phase) * 0.09;
+        const targetZ = isFeatured ? 4.85 : lf.baseZ;
+        const targetRotY = isFeatured ? smoothMouseX * 0.12 : lf.baseRotY;
+        const targetScale = isFeatured ? 1.32 : 0.92;
+
+        lf.group.position.x += (targetX - lf.group.position.x) * ease;
+        lf.group.position.y += (targetY - lf.group.position.y) * ease;
+        lf.group.position.z += (targetZ - lf.group.position.z) * ease;
+        lf.group.rotation.y += (targetRotY - lf.group.rotation.y) * ease;
+        lf.group.scale.x += (targetScale - lf.group.scale.x) * ease;
+        lf.group.scale.y += (targetScale - lf.group.scale.y) * ease;
+        lf.group.scale.z += (targetScale - lf.group.scale.z) * ease;
       });
 
       // Atmospheric dust drift

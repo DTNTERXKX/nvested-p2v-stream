@@ -142,8 +142,8 @@ export default function RunwayLoomMasterpiecePage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
-  // Fashion show stage controls
-  const [activeLookIdx, setActiveLookIdx] = useState(0);
+  // Fashion show stage controls (-1 = live runway film center stage; 0..3 = selected look glides to forefront)
+  const [activeLookIdx, setActiveLookIdx] = useState(-1);
   const [flashPulse, setFlashPulse] = useState(0);
   const [strobeFiring, setStrobeFiring] = useState(false);
   const [showAudioOn, setShowAudioOn] = useState(false);
@@ -485,6 +485,7 @@ export default function RunwayLoomMasterpiecePage() {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
+                alignItems: "center",
                 fontSize: 10,
                 letterSpacing: "0.24em",
                 textTransform: "uppercase",
@@ -493,7 +494,27 @@ export default function RunwayLoomMasterpiecePage() {
               }}
             >
               <span>Runway Queue</span>
-              <span>0{activeLookIdx + 1} / 04</span>
+              {activeLookIdx >= 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveLookIdx(-1)}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    color: "var(--ivory)",
+                    fontSize: 10,
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    cursor: "pointer",
+                    textDecoration: "underline",
+                    padding: 0
+                  }}
+                >
+                  Back to Film
+                </button>
+              ) : (
+                <span>LIVE FILM</span>
+              )}
             </div>
             {RUNWAY_LOOKS.map((look, idx) => (
               <button
@@ -501,7 +522,8 @@ export default function RunwayLoomMasterpiecePage() {
                 type="button"
                 className={`rl-look-row ${activeLookIdx === idx ? "active" : ""}`}
                 onClick={() => {
-                  setActiveLookIdx(idx);
+                  const next = activeLookIdx === idx ? -1 : idx;
+                  setActiveLookIdx(next);
                   setSelectedTemplateId(look.id);
                   handleManualStrobe();
                 }}
@@ -509,7 +531,9 @@ export default function RunwayLoomMasterpiecePage() {
                 <span>
                   <strong>{look.num}</strong> · {look.title}
                 </span>
-                <span style={{ fontSize: 10, letterSpacing: "0.14em" }}>SELECT</span>
+                <span style={{ fontSize: 10, letterSpacing: "0.14em" }}>
+                  {activeLookIdx === idx ? "ON STAGE" : "SPOTLIGHT"}
+                </span>
               </button>
             ))}
           </div>

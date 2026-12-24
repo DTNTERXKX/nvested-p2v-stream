@@ -376,9 +376,19 @@ export default function RunwayLoomProdPage() {
       <div className="rl-ambient-glow" aria-hidden="true" />
       <main className="lb-shell">
         <header className="lb-topbar">
-          <div className="lb-brand">
-            <span className="lb-brand-dot" />
-            RunwayLoom
+          <div className="lb-brand" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <img
+              src="/brand/runwayloom-emblem.png"
+              alt="RunwayLoom monogram"
+              width={36}
+              height={36}
+              style={{
+                borderRadius: 8,
+                border: "1px solid rgba(216, 180, 108, 0.45)",
+                display: "block"
+              }}
+            />
+            <span>RunwayLoom</span>
           </div>
           <nav className="lb-nav">
             <a href="#step-templates">Atelier</a>

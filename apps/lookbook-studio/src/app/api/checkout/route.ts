@@ -3,10 +3,25 @@ import { createPlanCheckout } from "@p2v/core";
 
 export const runtime = "nodejs";
 
+function resolvePublicOrigin(req: Request, fallbackLocal: string): string {
+  const headerOrigin = req.headers.get("origin")?.trim();
+  if (headerOrigin && /^https?:\/\//i.test(headerOrigin) && !/localhost|127\.0\.0\.1/i.test(headerOrigin)) {
+    return headerOrigin.replace(/\/+$/, "");
+  }
+  const fromEnv = (process.env.PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || "").trim().replace(/\/+$/, "");
+  if (fromEnv) return fromEnv;
+  const fwdHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(",")[0].trim();
+  const fwdProto = (req.headers.get("x-forwarded-proto") || "https").split(",")[0].trim();
+  if (fwdHost && !/localhost|127\.0\.0\.1/i.test(fwdHost)) {
+    return `${fwdProto}://${fwdHost}`;
+  }
+  return headerOrigin ? headerOrigin.replace(/\/+$/, "") : fallbackLocal;
+}
+
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as { planId?: string };
-    const origin = req.headers.get("origin") || "http://localhost:3082";
+    const origin = resolvePublicOrigin(req, "http://localhost:3082");
     const result = await createPlanCheckout({
       planId: body.planId || "b2b-growth",
       successUrl: `${origin}/?subscription=active`,

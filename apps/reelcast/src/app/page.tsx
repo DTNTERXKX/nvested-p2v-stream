@@ -351,9 +351,19 @@ export default function PopcornSnapProdPage() {
       <div className="ps-sparkles" aria-hidden="true" />
       <main className="rc-shell">
         <header className="rc-topbar">
-          <div className="rc-brand">
-            <span className="rc-brand-pop">🍿</span>
-            PopcornSnap
+          <div className="rc-brand" style={{ display: "flex", alignItems: "center", gap: 11 }}>
+            <img
+              src="/brand/popcornsnap-emblem.png"
+              alt="PopcornSnap emblem"
+              width={38}
+              height={38}
+              style={{
+                borderRadius: 10,
+                border: "1.5px solid rgba(255, 207, 86, 0.55)",
+                display: "block"
+              }}
+            />
+            <span>PopcornSnap</span>
           </div>
           <nav className="rc-nav">
             <a href="#step-themes">Movie Genres</a>

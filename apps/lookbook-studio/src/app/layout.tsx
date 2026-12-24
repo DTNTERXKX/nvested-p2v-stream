@@ -2,9 +2,24 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://runwayloom-prod.onrender.com"),
   title: "RunwayLoom · Editorial Fashion & E-Commerce Cinema Studio",
   description:
-    "Weave flat-lay garments and lookbook photos into Vogue-grade editorial films, 3-hook paid social ad matrices, and broadcast-mixed campaigns. An NVESTED REALITY LLC product."
+    "Weave flat-lay garments and lookbook photos into Vogue-grade editorial films, 3-hook paid social ad matrices, and broadcast-mixed campaigns. An NVESTED REALITY LLC product.",
+  icons: {
+    icon: [
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/icon-512.png", sizes: "512x512", type: "image/png" }
+    ],
+    shortcut: "/brand/favicon.svg",
+    apple: "/brand/apple-touch-icon.png"
+  },
+  openGraph: {
+    title: "RunwayLoom · Editorial Fashion & E-Commerce Cinema Studio",
+    description:
+      "Weave garment flat-lays into runway cinema & 3-hook paid social ad films.",
+    images: [{ url: "/brand/runwayloom-og.png", width: 1200, height: 630, alt: "RunwayLoom" }]
+  }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

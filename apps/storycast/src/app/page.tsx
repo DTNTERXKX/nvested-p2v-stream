@@ -479,7 +479,18 @@ export default function StoryCastProdPage() {
 
       <main className="story-shell">
         <header className="topbar">
-          <div className="brand">CasualMemories</div>
+          <a href="#" className="brand" aria-label="CasualMemories Home">
+            <img
+              src="/brand/casualmemories-mark.svg"
+              alt=""
+              className="brand-mark"
+              width={40}
+              height={40}
+            />
+            <span className="brand-wordmark">
+              Casual<span className="brand-wordmark-accent">Memories</span>
+            </span>
+          </a>
           <nav className="nav-links">
             <a href="#step-themes">Stories</a>
             <a href="#step-bundles">Pricing</a>
@@ -1284,7 +1295,16 @@ export default function StoryCastProdPage() {
         </section>
 
         <footer>
-          <span>An NVESTED REALITY LLC product · © 2026 NVESTED REALITY LLC. All rights reserved.</span>
+          <div className="footer-brand">
+            <img
+              src="/brand/nvested-reality-white.svg"
+              alt="NVESTED REALITY LLC"
+              className="footer-parent-logo"
+              width={91}
+              height={30}
+            />
+            <span>An NVESTED REALITY LLC product · © 2026 NVESTED REALITY LLC. All rights reserved.</span>
+          </div>
           <span>
             Support: <a href="mailto:admin@Nvestedreality.com">admin@Nvestedreality.com</a>
           </span>

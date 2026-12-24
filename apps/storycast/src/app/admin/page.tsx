@@ -73,8 +73,19 @@ export default function StoryCastAdminPage() {
     <main className="story-shell">
       <header className="topbar">
         <div>
-          <div className="brand">CasualMemories · Internal Admin</div>
-          <div style={{ fontSize: 12, opacity: 0.78 }}>
+          <div className="brand">
+            <img
+              src="/brand/casualmemories-mark.svg"
+              alt=""
+              className="brand-mark"
+              width={36}
+              height={36}
+            />
+            <span className="brand-wordmark">
+              Casual<span className="brand-wordmark-accent">Memories</span> · Internal Admin
+            </span>
+          </div>
+          <div style={{ fontSize: 12, opacity: 0.78, marginTop: 4 }}>
             NVESTED REALITY LLC · Internal Ops Only (Not Linked From Public Storefront)
           </div>
         </div>

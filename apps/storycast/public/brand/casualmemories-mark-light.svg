@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="CasualMemories Mark (Light Ground)">
+  <title>CasualMemories — Keepsake Frame Mark (Light Ground)</title>
+  <!-- Back stacked keepsake print (Warm Keepsake Gold) -->
+  <g transform="rotate(8 34 33)">
+    <rect x="16" y="10" width="38" height="44" rx="4.5" fill="#DFA22D" />
+  </g>
+  <!-- Front keepsake photo print with crisp ink border for light grounds -->
+  <g transform="rotate(-5 30 32)">
+    <rect x="10" y="9" width="40" height="46" rx="4.5" fill="#FFFDF8" stroke="#0F182E" stroke-width="2.2" />
+    <!-- Picture window (Midnight Projector Navy) -->
+    <rect x="14.5" y="13.5" width="31" height="27.5" rx="2.5" fill="#0F182E" />
+    <!-- Subtle storybook horizon arch inside window -->
+    <path d="M 14.5 34.5 Q 24 29.5 33.5 34 T 45.5 32.5 L 45.5 41 L 14.5 41 Z" fill="#182749" />
+    <!-- Cinema play wedge (Warm Keepsake Gold) -->
+    <path d="M 26.2 21.4 C 26.2 20.3 27.4 19.7 28.3 20.2 L 36.8 25.4 C 37.7 25.9 37.7 27.2 36.8 27.7 L 28.3 32.9 C 27.4 33.4 26.2 32.8 26.2 31.7 Z" fill="#DFA22D" />
+    <!-- Single rare Heirloom Crimson keepsake tab on bottom-right chin -->
+    <rect x="38.5" y="45.2" width="7" height="3.2" rx="1.6" fill="#C83232" />
+  </g>
+</svg>

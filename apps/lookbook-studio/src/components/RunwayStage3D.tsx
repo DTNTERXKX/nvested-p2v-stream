@@ -203,63 +203,66 @@ export default function RunwayStage3D({
     videoTex.magFilter = THREE.LinearFilter;
 
     const monolithGroup = new THREE.Group();
-    monolithGroup.position.set(0, 2.75, -1.8);
+    monolithGroup.position.set(0, 2.55, -2.6);
 
-    // Tall editorial 9:16 video screen
-    const screenGeo = new THREE.PlaneGeometry(2.75, 4.75);
+    // True 16:9 widescreen runway cinema screen matching 1920x1080 hero-sizzle.mp4 (zero stretching!)
+    const screenW = 6.4;
+    const screenH = 3.6;
+    const screenGeo = new THREE.PlaneGeometry(screenW, screenH);
     const screenMat = new THREE.MeshBasicMaterial({ map: videoTex });
     const screenMesh = new THREE.Mesh(screenGeo, screenMat);
     monolithGroup.add(screenMesh);
 
-    // Brushed champagne-gold architectural frame around the runway monolith
+    // Brushed champagne-gold architectural frame around the widescreen runway backdrop
     const frameMat = new THREE.MeshStandardMaterial({
       color: 0xd8b46c,
       metalness: 0.92,
       roughness: 0.22
     });
-    const frameBorderTop = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.06, 0.1), frameMat);
-    frameBorderTop.position.y = 2.41;
-    const frameBorderBot = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.06, 0.1), frameMat);
-    frameBorderBot.position.y = -2.41;
-    const frameBorderL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 4.88, 0.1), frameMat);
-    frameBorderL.position.x = -1.42;
-    const frameBorderR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 4.88, 0.1), frameMat);
-    frameBorderR.position.x = 1.42;
+    const frameBorderTop = new THREE.Mesh(new THREE.BoxGeometry(screenW + 0.16, 0.06, 0.1), frameMat);
+    frameBorderTop.position.y = screenH / 2 + 0.03;
+    const frameBorderBot = new THREE.Mesh(new THREE.BoxGeometry(screenW + 0.16, 0.06, 0.1), frameMat);
+    frameBorderBot.position.y = -(screenH / 2 + 0.03);
+    const frameBorderL = new THREE.Mesh(new THREE.BoxGeometry(0.06, screenH + 0.12, 0.1), frameMat);
+    frameBorderL.position.x = -(screenW / 2 + 0.03);
+    const frameBorderR = new THREE.Mesh(new THREE.BoxGeometry(0.06, screenH + 0.12, 0.1), frameMat);
+    frameBorderR.position.x = screenW / 2 + 0.03;
     monolithGroup.add(frameBorderTop, frameBorderBot, frameBorderL, frameBorderR);
 
-    // Subtle mirrored reflection of the runway monolith on the obsidian deck
+    // Subtle mirrored reflection of the widescreen runway screen on the obsidian deck
     const reflectMat = new THREE.MeshBasicMaterial({
       map: videoTex,
       transparent: true,
-      opacity: 0.22
+      opacity: 0.18
     });
-    const reflectMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.75, 2.8), reflectMat);
+    const reflectMesh = new THREE.Mesh(new THREE.PlaneGeometry(screenW * 0.72, 2.4), reflectMat);
     reflectMesh.rotation.x = -Math.PI / 2;
     reflectMesh.scale.y = -1;
-    reflectMesh.position.set(0, 0.012, -0.35);
+    reflectMesh.position.set(0, 0.012, -0.8);
     scene.add(reflectMesh);
     scene.add(monolithGroup);
 
-    // 4. Flanking 3D Floating Editorial Lookbook Frames (glide subtly along the runway)
+    // 4. Flanking 3D Floating Editorial Lookbook Frames (exact natural aspect ratio per image!)
     const texLoader = new THREE.TextureLoader();
     const lookFrames: Array<{ group: THREE.Group; baseX: number; baseZ: number; phase: number }> = [];
-    const framePositions = [
-      { x: -3.6, z: 2.2, rotY: 0.34 },
-      { x: 3.6, z: 1.4, rotY: -0.34 },
-      { x: -4.2, z: -5.4, rotY: 0.26 },
-      { x: 4.2, z: -6.0, rotY: -0.26 }
+    const frameSpecs = [
+      { x: -4.4, z: 2.0, rotY: 0.36, w: 1.48, h: 2.62 }, // b2b-crosswalk-stride (756x1344 portrait)
+      { x: 4.5, z: 1.5, rotY: -0.36, w: 2.66, h: 1.50 }, // b2b-studio-strobe (1344x756 16:9)
+      { x: -5.0, z: -5.8, rotY: 0.24, w: 2.66, h: 1.50 }, // b2b-macro-texture (1344x756 16:9)
+      { x: 5.0, z: -6.2, rotY: -0.24, w: 2.66, h: 1.50 }  // b2b-3hook-matrix (1344x756 16:9)
     ];
 
     LOOK_TEXTURES.forEach((url, idx) => {
       const tex = texLoader.load(url);
       tex.colorSpace = THREE.SRGBColorSpace;
+      const spec = frameSpecs[idx];
       const g = new THREE.Group();
       const card = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.72, 2.3),
+        new THREE.PlaneGeometry(spec.w, spec.h),
         new THREE.MeshBasicMaterial({ map: tex })
       );
       const border = new THREE.Mesh(
-        new THREE.BoxGeometry(1.8, 2.38, 0.04),
+        new THREE.BoxGeometry(spec.w + 0.08, spec.h + 0.08, 0.04),
         new THREE.MeshStandardMaterial({
           color: 0xd8b46c,
           metalness: 0.85,
@@ -268,11 +271,10 @@ export default function RunwayStage3D({
       );
       border.position.z = -0.025;
       g.add(card, border);
-      const pos = framePositions[idx];
-      g.position.set(pos.x, 1.85, pos.z);
-      g.rotation.y = pos.rotY;
+      g.position.set(spec.x, 1.95, spec.z);
+      g.rotation.y = spec.rotY;
       scene.add(g);
-      lookFrames.push({ group: g, baseX: pos.x, baseZ: pos.z, phase: idx * 1.4 });
+      lookFrames.push({ group: g, baseX: spec.x, baseZ: spec.z, phase: idx * 1.4 });
     });
 
     // 5. Paparazzi Strobe Flash Pit (radial flare texture + point lights)
@@ -384,9 +386,9 @@ export default function RunwayStage3D({
       camera.position.y = 2.35 - smoothMouseY * 0.42 + Math.cos(t * 0.5) * 0.06;
       camera.lookAt(smoothMouseX * 0.3, 2.25, -2.4);
 
-      // Gentle levitation on centerpiece runway monolith
-      monolithGroup.position.y = 2.75 + Math.sin(t * 0.9) * 0.05;
-      monolithGroup.rotation.y = smoothMouseX * 0.06;
+      // Gentle levitation on centerpiece runway screen
+      monolithGroup.position.y = 2.55 + Math.sin(t * 0.9) * 0.04;
+      monolithGroup.rotation.y = smoothMouseX * 0.05;
 
       // Sweeping overhead volumetric spotlights
       spotCones.forEach((cone, idx) => {

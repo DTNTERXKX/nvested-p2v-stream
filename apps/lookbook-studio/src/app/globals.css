@@ -355,8 +355,8 @@ body {
 
 .rl-contact-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
 }
 
 .rl-look-card {
@@ -376,8 +376,9 @@ body {
 }
 .rl-look-card img {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
+  object-position: center 22%;
   display: block;
 }
 .rl-look-card-meta {

@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="15" fill="#0E1024"/>
-  <!-- Tilted cut-paper cinema ticket body -->
-  <g transform="rotate(-7 32 34)">
-    <path d="M13 24C13 21.8 14.8 20 17 20H45C47.2 20 49 21.8 49 24V29C46.8 29 45 30.8 45 33C45 35.2 46.8 37 49 37V44C49 46.2 47.2 48 45 48H17C14.8 48 13 46.2 13 44V37C15.2 37 17 35.2 17 33C17 30.8 15.2 29 13 29V24Z" fill="#FFF8EB" stroke="#FFCF56" stroke-width="2"/>
-    <!-- Cinema marquee crimson stripe -->
-    <rect x="19" y="26" width="24" height="5" rx="2.5" fill="#FF4D6D"/>
-    <rect x="19" y="35" width="16" height="4" rx="2" fill="#0E1024" fill-opacity="0.85"/>
+  <!-- PopcornSnap Timeless Mark: 2 clean shapes + negative-space cinema sprocket notch (passes 16px & 1-color B&W test) -->
+  <rect width="64" height="64" rx="14" fill="#0C0E1D"/>
+  <!-- Bold single-silhouette notched cinema frame (tilted -6deg) -->
+  <g transform="rotate(-6 30 35)">
+    <path d="M11 23C11 20.8 12.8 19 15 19H43C45.2 19 47 20.8 47 23V28.5C44.5 28.5 42.5 30.5 42.5 33C42.5 35.5 44.5 37.5 47 37.5V44C47 46.2 45.2 48 43 48H15C12.8 48 11 46.2 11 44V37.5C13.5 37.5 15.5 35.5 15.5 33C15.5 30.5 13.5 28.5 11 28.5V23Z" fill="#FFF7E8"/>
+    <!-- Clean negative-space play-frame cutout -->
+    <path d="M25 27.5L35 33.5L25 39.5V27.5Z" fill="#FF3B5C"/>
   </g>
-  <!-- Asymmetric butter-gold popping kernel starburst (top-right) -->
-  <path d="M44 10L46.8 16.2L53.5 14.5L49.4 20L55 24.4L48.2 25.3L47.8 32L43 27.1L36.8 29.8L39 23.4L34.5 18.4L41.2 17.8L44 10Z" fill="#FFCF56" stroke="#0E1024" stroke-width="1.6" stroke-linejoin="round"/>
-  <circle cx="44" cy="21" r="2.6" fill="#FFF8EB"/>
+  <!-- Iconic 3-lobe butter-gold popcorn pop bursting cleanly from top-right -->
+  <path d="M44.5 8C47.8 8 50.2 10.2 50.4 13.1C53 13.6 55 15.8 55 18.5C55 21.6 52.4 24 49.2 24C47.7 25.5 45.1 25.7 43.3 24.4C40.5 24.4 38.3 22.1 38.3 19.3C38.3 17.3 39.4 15.6 41 14.7C40.9 10.9 42.3 8 44.5 8Z" fill="#FFCF56" stroke="#0C0E1D" stroke-width="2.5"/>
 </svg>

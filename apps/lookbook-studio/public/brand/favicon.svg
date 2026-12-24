@@ -1,13 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#09090B"/>
-  <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" stroke="#D8B46C" stroke-opacity="0.35" stroke-width="1"/>
-  <!-- Woven warp threads (asymmetric left) -->
-  <line x1="17" y1="12" x2="17" y2="52" stroke="#9E7B3B" stroke-width="1.2"/>
-  <line x1="22.5" y1="12" x2="22.5" y2="52" stroke="#D8B46C" stroke-width="2.6"/>
-  <!-- Architectural R bowl + diagonal runway slash -->
-  <path d="M22.5 16H35.5C41.8 16 45.5 19.3 45.5 24.4C45.5 29.2 42.1 32.3 36.2 32.8L48.5 50H42.6L31.4 33.4H22.5" stroke="#D8B46C" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
-  <!-- Subtle horizontal weft thread cutting cleanly across -->
-  <line x1="13" y1="33.4" x2="51" y2="33.4" stroke="#F5F0E6" stroke-opacity="0.55" stroke-width="0.9"/>
-  <!-- High-fashion L base rule -->
-  <path d="M29 44.5V50H48.5" stroke="#9E7B3B" stroke-width="1.4" stroke-linecap="square"/>
+  <!-- RunwayLoom Timeless Monogram: passes 16px & 1-color B&W test (Gestalt R + negative-space L + runway slash) -->
+  <rect width="64" height="64" fill="#050507"/>
+  <path d="M16 12H35C43.5 12 48.5 16.4 48.5 23.2C48.5 28.9 44.6 33 38.2 34.1L50 52H41.8L30.8 34.6H23V52H16V12ZM23 18.2V28.4H34.2C38.8 28.4 41.4 26.3 41.4 23.2C41.4 20.1 38.8 18.2 34.2 18.2H23Z" fill="#D8B46C"/>
+  <!-- Negative-space runway slash cutting diagonally across the monogram -->
+  <path d="M9 44L54 14" stroke="#050507" stroke-width="5.5"/>
+  <path d="M9 44L54 14" stroke="#F4EFE6" stroke-width="1.6"/>
 </svg>

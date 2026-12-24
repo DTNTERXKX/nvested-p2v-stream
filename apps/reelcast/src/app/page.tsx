@@ -57,20 +57,13 @@ interface UploadedPhoto {
   dataUrl: string;
 }
 
-const POSTER_SLIDES = [
-  { id: "b2c-pet-detective", img: "/showcase/b2c-pet-detective.jpg", label: "Grand Budapest Pet Detective" },
-  { id: "b2c-vogue-pet", img: "/showcase/b2c-vogue-pet.jpg", label: "Vogue Runway Pet" },
-  { id: "b2c-save-the-date", img: "/showcase/b2c-save-the-date.jpg", label: "Destination Save-the-Date" },
-  { id: "b2c-vhs-date", img: "/showcase/b2c-vhs-date.jpg", label: "90s VHS Camcorder Date" },
-  { id: "b2c-bedtime-toy", img: "/showcase/b2c-bedtime-toy.jpg", label: "3D Bedtime Toy Adventure" },
-  { id: "b2c-rpg-tavern", img: "/showcase/b2c-rpg-tavern.jpg", label: "Tavern Party Lore Intro" }
-];
-
-const WITTY_STATUS = [
-  "Popping fresh theater butter and adjusting the spotlight...",
-  "Directing smooth cinema camera motion across every approved shot...",
-  "Cueing the orchestral soundtrack and natural scene audio...",
-  "Rolling the final print for your big-screen premiere..."
+const MOVIE_POSTERS = [
+  { id: "b2c-pet-detective", title: "Grand Budapest Pet Detective", tag: "PETS", img: "/showcase/b2c-pet-detective.jpg" },
+  { id: "b2c-vogue-pet", title: "Vogue Runway Pet", tag: "COUTURE PET", img: "/showcase/b2c-vogue-pet.jpg" },
+  { id: "b2c-save-the-date", title: "Amalfi Save-the-Date", tag: "ROMANCE", img: "/showcase/b2c-save-the-date.jpg" },
+  { id: "b2c-vhs-date", title: "90s VHS Camcorder Date", tag: "NOSTALGIA", img: "/showcase/b2c-vhs-date.jpg" },
+  { id: "b2c-bedtime-toy", title: "3D Bedtime Toy Adventure", tag: "FAMILY", img: "/showcase/b2c-bedtime-toy.jpg" },
+  { id: "b2c-rpg-tavern", title: "Tavern Party Lore Intro", tag: "FANTASY", img: "/showcase/b2c-rpg-tavern.jpg" }
 ];
 
 function readFileAsDataUrl(file: File): Promise<string> {
@@ -82,7 +75,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
-export default function PopcornSnapProdPage() {
+export default function PopcornSnapCinemaPage() {
   const [state, setState] = useState<PublicState | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -91,7 +84,6 @@ export default function PopcornSnapProdPage() {
 
   const [selectedTemplateId, setSelectedTemplateId] = useState("b2c-pet-detective");
   const [aspectRatio, setAspectRatio] = useState<"9:16" | "16:9">("9:16");
-  const [selectedPlanId, setSelectedPlanId] = useState("b2c-free-preview");
   const [selectedAudioTrack, setSelectedAudioTrack] = useState("cinematic_bed.mp3");
 
   const [paidOrderId, setPaidOrderId] = useState("");
@@ -106,8 +98,6 @@ export default function PopcornSnapProdPage() {
   const [activeJobId, setActiveJobId] = useState("");
   const [selectedStills, setSelectedStills] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [wittyIndex, setWittyIndex] = useState(0);
-  const [elapsedSec, setElapsedSec] = useState(0);
 
   async function refresh() {
     const res = await fetch("/api/state", { cache: "no-store" });
@@ -134,7 +124,7 @@ export default function PopcornSnapProdPage() {
               const verified = (await vRes.json()) as { order: PublicOrder };
               setPaidOrderId(verified.order.id);
               setMaxClipsAllowed(verified.order.maxClips);
-              setNotice(`Ticket punched! ${verified.order.planName} is unlocked.`);
+              setNotice(`Ticket punched (${verified.order.planName})! Drop your photos in the Director's Booth below.`);
             }
           } catch {
             // Keep locked
@@ -154,54 +144,48 @@ export default function PopcornSnapProdPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const activeJob = state?.shoots.find((s) => s.id === activeJobId) || state?.shoots[0];
-  const isAnimating = Boolean(isSubmitting || activeJob?.status === "rendering_motion");
+  const activeJob = state?.shoots.find((j) => j.id === activeJobId) || state?.shoots[0];
+  const isAnimating = isSubmitting || activeJob?.status === "rendering_motion";
 
   useEffect(() => {
-    if (!isAnimating) {
-      setElapsedSec(0);
-      return;
-    }
-    const secTimer = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
-    const wittyTimer = window.setInterval(
-      () => setWittyIndex((i) => (i + 1) % WITTY_STATUS.length),
-      4500
-    );
-    const syncTimer = window.setInterval(async () => {
-      if (!activeJob || activeJob.status !== "rendering_motion") return;
+    if (!activeJob || activeJob.status !== "rendering_motion") return;
+    const poller = setInterval(async () => {
       try {
         const res = await fetch(`/api/shoots/${activeJob.id}/sync`, { method: "POST" });
-        if (res.ok) await refresh();
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.shoot?.status === "assembled") {
+          setNotice("Lights up! Your PopcornSnap mini-movie premiere is ready to watch and download.");
+        }
+        await refresh();
       } catch {
-        // Retry next tick
+        // Keep checking
       }
     }, 8000);
-    return () => {
-      window.clearInterval(secTimer);
-      window.clearInterval(wittyTimer);
-      window.clearInterval(syncTimer);
-    };
+    return () => clearInterval(poller);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAnimating, activeJob?.id, activeJob?.status]);
+  }, [activeJob?.id, activeJob?.status]);
 
-  async function addFiles(fileList: FileList | null) {
-    if (!fileList) return;
-    const files = Array.from(fileList).filter((f) => f.type.startsWith("image/")).slice(0, 6);
-    const loaded: UploadedPhoto[] = [];
-    for (const f of files) {
-      loaded.push({
-        filename: f.name,
-        mimeType: f.type || "image/jpeg",
-        dataUrl: await readFileAsDataUrl(f)
-      });
+  async function ingestFiles(fileList: FileList | File[]) {
+    const images = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+    if (images.length === 0) {
+      setNotice("Drop PNG, JPG, or WEBP photos of your pet, partner, or crew.");
+      return;
     }
-    setUploadedPhotos((prev) => [...prev, ...loaded].slice(0, 6));
+    const decoded = await Promise.all(
+      images.slice(0, 5).map(async (file) => ({
+        filename: file.name,
+        mimeType: file.type || "image/png",
+        dataUrl: await readFileAsDataUrl(file)
+      }))
+    );
+    setUploadedPhotos((prev) => [...prev, ...decoded].slice(0, 5));
+    setNotice(`Cast ${decoded.length} photo(s) in the Director's Booth!`);
   }
 
   async function handleCheckout(planId: string) {
     setBusy(true);
-    setSelectedPlanId(planId);
-    setNotice(planId === "b2c-free-preview" ? "Unlocking your Free 5-Second Preview..." : "Opening secure checkout...");
+    setNotice("Punching your theater ticket...");
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -210,66 +194,62 @@ export default function PopcornSnapProdPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      if (data.checkout?.mode === "stripe_live" && data.checkout?.checkoutUrl) {
+      if (data.checkout.mode === "stripe_live" && data.checkout.checkoutUrl) {
         window.location.href = data.checkout.checkoutUrl;
         return;
       }
-      if (data.checkout?.orderId) {
+      if (data.checkout.orderId) {
         setPaidOrderId(data.checkout.orderId);
-        const maxC =
-          planId === "b2c-free-preview"
-            ? 1
-            : planId === "b2c-mini-drop"
-              ? 2
-              : planId === "b2c-vip-annual"
-                ? 6
-                : 3;
-        setMaxClipsAllowed(maxC);
-        setNotice(`${data.checkout.planName} unlocked! Drop your photos below to roll camera.`);
-        document.getElementById("step-upload")?.scrollIntoView({ behavior: "smooth" });
+        setMaxClipsAllowed(planId === "b2c-free-preview" ? 1 : planId === "b2c-mini-drop" ? 2 : 6);
+        setNotice(`Ticket punched (${data.checkout.planName})! Drop your photos below to roll camera.`);
         await refresh();
+        document.getElementById("directors-booth")?.scrollIntoView({ behavior: "smooth" });
       }
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : "Checkout could not start.");
+      setNotice(err instanceof Error ? err.message : "Could not open ticket checkout.");
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleCreateShoot(e: React.FormEvent) {
+  async function handleCreateStoryboard(e: React.FormEvent) {
     e.preventDefault();
     if (!paidOrderId) {
-      setNotice("Grab a Free 5-Sec Preview or Shoot Ticket in Step 3 before rolling camera.");
-      document.getElementById("step-bundles")?.scrollIntoView({ behavior: "smooth" });
+      setNotice("Punch a Free 5-Sec Preview ticket or movie pass in the Box Office first!");
+      document.getElementById("box-office")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
     if (uploadedPhotos.length === 0) {
-      setNotice("Please drop at least 1 photo first.");
+      setNotice("Drop at least one casual photo first.");
       return;
     }
     setBusy(true);
-    setNotice("Directing your personalized movie stills...");
+    setNotice("Developing your storyboard frames — pick your favorites before motion rolls...");
     try {
-      const tpl = state?.templates.find((t) => t.id === selectedTemplateId);
-      const subRes = await fetch("/api/subjects", {
+      const subjRes = await fetch("/api/subjects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          niche: tpl?.niche || "pet_cinema",
-          name: subjectName.trim() || "My Star",
-          identityLock: subjectNotes.trim() || "Preserve exact likeness, face, and markings from uploaded photos.",
-          photos: uploadedPhotos.map((p) => ({ ...p, role: "primary_subject" }))
+          name: subjectName.trim() || "Our Star",
+          niche: "pets",
+          identityLock: subjectNotes.trim() || "Exact likeness and personality from the uploaded photo",
+          photos: uploadedPhotos.map((p, idx) => ({
+            filename: p.filename,
+            mimeType: p.mimeType,
+            dataUrl: p.dataUrl,
+            role: idx === 0 ? "primary_subject" : "secondary_subject"
+          }))
         })
       });
-      const subData = await subRes.json();
-      if (!subRes.ok) throw new Error(subData.error);
+      const subjData = await subjRes.json();
+      if (!subjRes.ok) throw new Error(subjData.error);
 
       const shootRes = await fetch("/api/shoots", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId: paidOrderId,
-          subjectCardId: subData.subject.id,
+          subjectCardId: subjData.subject.id,
           templateId: selectedTemplateId,
           aspectRatio
         })
@@ -281,38 +261,29 @@ export default function PopcornSnapProdPage() {
       setSelectedStills(
         shootData.shoot.candidateStills.slice(0, maxClipsAllowed).map((s: { id: string }) => s.id)
       );
-      setNotice("Your movie stills are ready! Pick your favorite frames below to pop out your reel.");
+      setNotice("Storyboard frames ready! Click to approve your favorite shots and pop out your movie.");
       await refresh();
-      document.getElementById("step-approve")?.scrollIntoView({ behavior: "smooth" });
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : "Could not create your shoot.");
+      setNotice(err instanceof Error ? err.message : "Could not create storyboard.");
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleAnimate(jobId: string) {
-    if (!paidOrderId) {
-      setNotice("Please unlock a ticket first.");
-      return;
-    }
-    if (selectedStills.length === 0) {
-      setNotice("Select at least 1 favorite frame above.");
-      return;
-    }
+  async function handleRenderMovie() {
+    if (!activeJob || selectedStills.length === 0) return;
     setBusy(true);
     setIsSubmitting(true);
-    setNotice("Rolling camera on your approved frames...");
+    setNotice("Rolling camera and mixing your movie score...");
     try {
-      const appRes = await fetch(`/api/shoots/${jobId}/approve`, {
+      const appRes = await fetch(`/api/shoots/${activeJob.id}/approve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ approvedStillIds: selectedStills })
       });
-      const appData = await appRes.json();
-      if (!appRes.ok) throw new Error(appData.error);
+      if (!appRes.ok) throw new Error((await appRes.json()).error);
 
-      const renRes = await fetch(`/api/shoots/${jobId}/render`, {
+      const renRes = await fetch(`/api/shoots/${activeJob.id}/render`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -320,13 +291,12 @@ export default function PopcornSnapProdPage() {
           audioTrack: selectedAudioTrack || undefined
         })
       });
-      const renData = await renRes.json();
-      if (!renRes.ok) throw new Error(renData.error);
+      if (!renRes.ok) throw new Error((await renRes.json()).error);
 
-      setNotice("Your mini-movie is popping now — your premiere will appear right below automatically!");
+      setNotice("Your mini-movie is popping now — your premiere will play right here automatically!");
       await refresh();
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : "Could not animate your reel.");
+      setNotice(err instanceof Error ? err.message : "Could not animate movie.");
     } finally {
       setBusy(false);
       setIsSubmitting(false);
@@ -339,333 +309,253 @@ export default function PopcornSnapProdPage() {
     );
   }
 
-  const activeIsWide = (activeJob?.aspectRatio || aspectRatio) === "16:9";
-  const pendingTotal = activeJob?.pendingCount || selectedStills.length || 1;
-  const pendingDone = activeJob?.completedCount || 0;
-  const progressPct = isAnimating
-    ? Math.min(94, Math.max(15, Math.round(((pendingDone + 0.35) / pendingTotal) * 100)))
-    : 100;
+  const activePoster = MOVIE_POSTERS.find((p) => p.id === selectedTemplateId) || MOVIE_POSTERS[0];
 
   return (
-    <>
-      <div className="ps-sparkles" aria-hidden="true" />
-      <main className="rc-shell">
-        <header className="rc-topbar">
-          <div className="rc-brand" style={{ display: "flex", alignItems: "center", gap: 11 }}>
-            <img
-              src="/brand/popcornsnap-emblem.png"
-              alt="PopcornSnap emblem"
-              width={38}
-              height={38}
-              style={{
-                borderRadius: 10,
-                border: "1.5px solid rgba(255, 207, 86, 0.55)",
-                display: "block"
-              }}
-            />
-            <span>PopcornSnap</span>
-          </div>
-          <nav className="rc-nav">
-            <a href="#step-themes">Movie Genres</a>
-            <a href="#step-bundles">Tickets</a>
-            {paidOrderId ? (
-              <span className="badge paid">Ticket Punched</span>
-            ) : (
-              <button
-                type="button"
-                className="butter-btn"
-                style={{ padding: "8px 16px", fontSize: 13 }}
-                onClick={() => handleCheckout("b2c-free-preview")}
-              >
-                Try Free 5s Preview
-              </button>
-            )}
-          </nav>
-        </header>
+    <div className="ps-shell">
+      <header className="ps-topbar">
+        <a href="#" aria-label="PopcornSnap Home" style={{ display: "inline-flex", alignItems: "center" }}>
+          <img
+            src="/brand/popcornsnap-logo.svg"
+            alt="PopcornSnap"
+            height={42}
+            style={{ display: "block", width: "auto" }}
+          />
+        </a>
+        <nav className="ps-nav">
+          <a href="#poster-lobby">Now Showing</a>
+          <a href="#box-office">Box Office</a>
+          <a href="#directors-booth">Director&apos;s Booth</a>
+          <button
+            type="button"
+            className="ps-btn-butter"
+            style={{ padding: "10px 18px", fontSize: 13 }}
+            onClick={() => handleCheckout("b2c-free-preview")}
+          >
+            {paidOrderId ? "Ticket Punched" : "Try Free 5s Preview"}
+          </button>
+        </nav>
+      </header>
 
-        {/* Playful Cinema Marquee Hero */}
-        <section className="ps-hero">
+      {/* 1. ILLUMINATED RETRO CINEMA MARQUEE HERO */}
+      <section className="ps-marquee-board">
+        <div className="ps-hero-grid">
           <div>
-            <span className="badge warm">Now Showing · Instant Mini-Movies</span>
+            <span className="ps-sticker">Now Showing · Instant Mini-Movies</span>
             <h1>
-              Snap a casual photo. <span>Pop out a cinema movie.</span>
+              Snap a photo.
+              <br />
+              <span>Pop out a movie.</span>
             </h1>
             <p>
-              Star your dog in a Wes Anderson mystery, turn date-night selfies into a 90s theater
-              rom-com, or launch a bedtime cloud adventure — approve every frame first, then grab the popcorn.
+              Turn one casual camera-roll shot of your dog, partner, or weekend crew into a
+              charming cinema short. Pick your movie poster, approve every face before animation
+              begins, and grab the popcorn.
             </p>
             <div style={{ marginTop: 24, display: "flex", gap: 12, flexWrap: "wrap" }}>
               <button
                 type="button"
-                className="butter-btn"
+                className="ps-btn-butter"
                 disabled={busy}
                 onClick={() => handleCheckout("b2c-free-preview")}
               >
-                Try Free 5-Sec Preview ($0)
+                Punch Free 5-Sec Preview ($0)
               </button>
-              <a href="#step-themes">
-                <button type="button" className="secondary">
-                  Browse 6 Movie Worlds
+              <a href="#poster-lobby">
+                <button type="button" className="ps-btn-ghost">
+                  Pick a Movie Poster
                 </button>
               </a>
             </div>
-            <div className="rc-pill-row">
-              <span className="rc-pill">Free 5-sec preview clip</span>
-              <span className="rc-pill">Approve every face first</span>
-              <span className="rc-pill">9:16 Reels & 16:9 TV</span>
-              <span className="rc-pill">Orchestral soundtracks</span>
-            </div>
           </div>
 
-          <div className="ps-marquee-frame">
-            <div className="ps-stage">
-              <span className="ps-now-showing">★ REAL SAMPLE REEL</span>
+          <div className="ps-screen-cabinet">
+            <video
+              ref={heroVideoRef}
+              src="/media/hero-sizzle.mp4"
+              autoPlay
+              loop
+              muted={heroMuted}
+              playsInline
+            />
+            <div className="ps-screen-bar">
+              <span>Feature: {activePoster.title}</span>
               <button
                 type="button"
+                className="ps-btn-ghost"
+                style={{ padding: "5px 12px", fontSize: 11 }}
                 onClick={() => {
                   const next = !heroMuted;
                   setHeroMuted(next);
-                  if (heroVideoRef.current) {
-                    heroVideoRef.current.muted = next;
-                    if (!next) void heroVideoRef.current.play();
-                  }
-                }}
-                style={{
-                  position: "absolute",
-                  top: 14,
-                  right: 14,
-                  zIndex: 3,
-                  padding: "6px 12px",
-                  fontSize: 11.5,
-                  background: "rgba(14, 16, 32, 0.88)",
-                  color: "#ffcf56",
-                  border: "1px solid rgba(255, 207, 86, 0.65)",
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.4)"
+                  if (heroVideoRef.current) heroVideoRef.current.muted = next;
                 }}
               >
-                {heroMuted ? "🔇 Tap for Sound" : "🔊 Sound On"}
+                {heroMuted ? "Unmute Theater" : "Mute"}
               </button>
-              <video
-                ref={heroVideoRef}
-                autoPlay
-                muted={heroMuted}
-                loop
-                playsInline
-                poster="/showcase/b2c-pet-detective.jpg"
-                src="/media/hero-sizzle.mp4"
-                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-              />
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Animated 35mm Filmstrip Ticker */}
-        <div className="ps-filmstrip" aria-hidden="true">
-          <div className="ps-filmstrip-track">
-            <span>🍿 GRAND BUDAPEST PET DETECTIVE</span>
-            <span>★</span>
-            <span>🎬 VOGUE RUNWAY PET</span>
-            <span>★</span>
-            <span>🌴 AMALFI SAVE-THE-DATE</span>
-            <span>★</span>
-            <span>📼 90S VHS MOVIE NIGHT</span>
-            <span>★</span>
-            <span>🌙 3D BEDTIME CLOUD BOAT</span>
-            <span>★</span>
-            <span>⚔️ TAVERN LORE INTRO</span>
-            <span>★</span>
-            <span>🍿 GRAND BUDAPEST PET DETECTIVE</span>
-            <span>★</span>
-            <span>🎬 VOGUE RUNWAY PET</span>
-            <span>★</span>
-            <span>🌴 AMALFI SAVE-THE-DATE</span>
+      {/* 2. 35MM SPROCKET-HOLE FILMSTRIP */}
+      <div className="ps-filmstrip" aria-hidden="true">
+        <div className="ps-filmstrip-track">
+          <span>★ FREE 5-SEC PREVIEW CLIP</span>
+          <span>★ APPROVE EVERY FACE FIRST</span>
+          <span>★ 9:16 REELS &amp; 16:9 TV</span>
+          <span>★ ORCHESTRAL MOVIE SCORES</span>
+          <span>★ ZERO SUBSCRIPTION REQUIRED</span>
+          <span>★ FREE 5-SEC PREVIEW CLIP</span>
+          <span>★ APPROVE EVERY FACE FIRST</span>
+          <span>★ 9:16 REELS &amp; 16:9 TV</span>
+          <span>★ ORCHESTRAL MOVIE SCORES</span>
+        </div>
+      </div>
+
+      {/* 3. INTERACTIVE MOVIE POSTER LOBBY */}
+      <section id="poster-lobby" style={{ marginBottom: 60 }}>
+        <div className="ps-section-head">
+          <div>
+            <span className="ps-sticker" style={{ transform: "rotate(1deg)" }}>
+              Lobby Display · 6 Genres
+            </span>
+            <h2>Pick Tonight&apos;s Feature Film</h2>
           </div>
+          <p style={{ margin: 0, color: "var(--muted)", maxWidth: 420, fontSize: 14 }}>
+            Click any poster to lock its art direction, camera grammar, and soundtrack into your Director&apos;s Booth.
+          </p>
         </div>
 
-        {notice && <div className="rc-status">{notice}</div>}
-
-        {/* STEP 1 */}
-        <section id="step-themes" className="rc-card">
-          <span className="rc-eyebrow">Step 1 · Pick Your Feature Film</span>
-          <h2>Choose Your Movie World</h2>
-          <p className="rc-sub">Every theme comes with bespoke cinema lighting, framing, and movie-grade color.</p>
-          <div className="rc-grid-3">
-            {state?.templates.map((tpl) => (
+        <div className="ps-poster-rail">
+          {MOVIE_POSTERS.map((poster) => {
+            const active = selectedTemplateId === poster.id;
+            return (
               <button
+                key={poster.id}
                 type="button"
-                key={tpl.id}
-                className={`rc-theme-card ${selectedTemplateId === tpl.id ? "active" : ""}`}
-                onClick={() => setSelectedTemplateId(tpl.id)}
+                className={`ps-poster-card ${active ? "active" : ""}`}
+                onClick={() => {
+                  setSelectedTemplateId(poster.id);
+                  setNotice(`Selected "${poster.title}" — punch a ticket or drop your photo below!`);
+                }}
               >
-                <div className="rc-poster-img">
-                  <img src={`/showcase/${tpl.id}.jpg`} alt={tpl.title} />
-                </div>
-                <div className="rc-theme-body">
-                  <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 18, marginBottom: 4 }}>
-                    {tpl.title}
-                  </div>
-                  <div style={{ fontSize: 13, color: "var(--muted)" }}>{tpl.tagline}</div>
-                </div>
+                <span className="ps-poster-badge">{active ? "SELECTED" : poster.tag}</span>
+                <img src={poster.img} alt={poster.title} />
+                <div className="ps-poster-caption">{poster.title}</div>
               </button>
-            ))}
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. PHYSICAL PERFORATED MOVIE TICKET BOOTH */}
+      <section id="box-office">
+        <div className="ps-section-head">
+          <div>
+            <span className="ps-sticker">Box Office · Admit One</span>
+            <h2>Grab Your Theater Ticket</h2>
           </div>
-        </section>
+          <p style={{ margin: 0, color: "var(--muted)", maxWidth: 420, fontSize: 14 }}>
+            Start with a free 5-second preview clip, or unlock a full HD multi-scene mini-movie with zero watermark.
+          </p>
+        </div>
 
-        {/* STEP 2 */}
-        <section className="rc-card">
-          <span className="rc-eyebrow">Step 2 · Screen Size</span>
-          <h2>Choose Vertical Reels or Big-Screen Cinema</h2>
-          <div className="rc-grid-2">
-            <button
-              type="button"
-              className={`rc-theme-card ${aspectRatio === "9:16" ? "active" : ""}`}
-              style={{ padding: 18 }}
-              onClick={() => setAspectRatio("9:16")}
-            >
-              <div className="rc-format-box">
-                <div className="rc-frame-tall">9:16</div>
-              </div>
-              <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 18 }}>
-                9:16 Vertical Reels & TikTok
-              </div>
-              <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 3 }}>
-                Full-screen phone framing built for viral posts and texting the group chat.
-              </div>
-            </button>
-
-            <button
-              type="button"
-              className={`rc-theme-card ${aspectRatio === "16:9" ? "active" : ""}`}
-              style={{ padding: 18 }}
-              onClick={() => setAspectRatio("16:9")}
-            >
-              <div className="rc-format-box">
-                <div className="rc-frame-wide">16:9 Cinema</div>
-              </div>
-              <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 18 }}>
-                16:9 Widescreen TV & YouTube
-              </div>
-              <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 3 }}>
-                Classic theatrical framing built for living-room movie nights and big screens.
-              </div>
-            </button>
-          </div>
-        </section>
-
-        {/* STEP 3 */}
-        <section id="step-bundles" className="rc-card">
-          <span className="rc-eyebrow">Step 3 · Soundtrack & Box Office Tickets</span>
-          <h2>Preview Your Movie Score & Grab a Ticket</h2>
-          <div
-            style={{
-              display: "flex",
-              gap: 12,
-              flexWrap: "wrap",
-              alignItems: "center",
-              marginBottom: 22,
-              padding: "14px 16px",
-              borderRadius: 16,
-              background: "var(--panel-soft)",
-              border: "1px solid var(--line)"
-            }}
-          >
-            <strong style={{ fontSize: 14 }}>Movie Soundtrack:</strong>
-            <select
-              style={{ width: "auto", minWidth: 240 }}
-              value={selectedAudioTrack}
-              onChange={(e) => setSelectedAudioTrack(e.target.value)}
-            >
-              {state?.audioTracks.map((t) => (
-                <option key={t.id} value={t.filename}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-            {selectedAudioTrack && (
-              <audio
-                key={selectedAudioTrack}
-                controls
-                preload="metadata"
-                style={{ height: 36 }}
-                src={`/api/audio/${encodeURIComponent(selectedAudioTrack)}`}
-              />
-            )}
-          </div>
-
-          <div className="rc-grid-3">
-            {state?.pricing.map((tier) => (
-              <div
-                key={tier.id}
-                className={`rc-bundle-card ${selectedPlanId === tier.id ? "selected" : ""}`}
-              >
-                <div>
-                  <div className="rc-bundle-header">
-                    <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>
-                      {tier.name}
-                    </h3>
-                    {tier.badge && <span className="badge warm">{tier.badge}</span>}
-                  </div>
-                  <div className="rc-bundle-price">{tier.priceLabel}</div>
-                  <ul style={{ paddingLeft: 18, margin: "0 0 18px", fontSize: 13.5, color: "var(--muted)" }}>
-                    {tier.features.map((f) => (
-                      <li key={f} style={{ marginBottom: 5 }}>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
+        <div className="ps-ticket-grid">
+          {(state?.pricing || []).map((tier, idx) => (
+            <div key={tier.id} className={`ps-ticket ${idx === 2 ? "featured" : ""}`}>
+              <div>
+                <div className="ps-ticket-admit">
+                  ADMIT ONE · {tier.priceCents === 0 ? "COMPLIMENTARY" : "FEATURE PASS"}
                 </div>
+                <div className="ps-ticket-price">{tier.priceLabel}</div>
+                <div style={{ fontWeight: 800, fontSize: 16 }}>{tier.name}</div>
+              </div>
+              <div className="ps-ticket-perf" />
+              <div>
+                <ul style={{ margin: "0 0 16px", paddingLeft: 18, fontSize: 13, lineHeight: 1.6 }}>
+                  {tier.features.slice(0, 3).map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
                 <button
                   type="button"
-                  className={tier.priceCents === 0 ? "butter-btn" : ""}
+                  className="ps-btn-butter"
+                  style={{ width: "100%" }}
                   disabled={busy}
                   onClick={() => handleCheckout(tier.id)}
                 >
-                  {paidOrderId && selectedPlanId === tier.id
-                    ? tier.priceCents === 0
-                      ? "Free Preview Active ✓"
-                      : "Ticket Punched ✓"
-                    : tier.priceCents === 0
-                      ? "Try Free 5-Sec Preview"
-                      : `Unlock ${tier.priceLabel}`}
+                  {tier.priceCents === 0 ? "Unlock Free Preview" : "Punch Ticket"}
                 </button>
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        {/* STEP 4 */}
-        <section id="step-upload" className="rc-card">
-          <span className="rc-eyebrow">Step 4 · Casting Call</span>
-          <h2>Drop 1–6 Casual Phone Photos</h2>
-          <p className="rc-sub">
-            {paidOrderId
-              ? "Your ticket is punched — drop your photos below to shoot your personalized movie stills!"
-              : "Grab a Free 5-Sec Preview or Movie Ticket above first to start."}
-          </p>
+      {notice && <div className="ps-notice">{notice}</div>}
 
-          <form onSubmit={handleCreateShoot}>
-            <div className="rc-grid-2">
+      {/* 5. THE DIRECTOR'S BOOTH (FUNCTIONAL UPLOAD + STORYBOARD + PREMIERE) */}
+      <section id="directors-booth" className="ps-booth">
+        <div className="ps-booth-grid">
+          <form onSubmit={handleCreateStoryboard}>
+            <span className="ps-sticker" style={{ transform: "none" }}>
+              Director&apos;s Booth · {activePoster.title}
+            </span>
+            <h2 style={{ fontFamily: "var(--font-display)", fontSize: 32, margin: "12px 0 6px" }}>
+              Cast Your Star &amp; Roll Camera
+            </h2>
+            <p style={{ color: "var(--muted)", fontSize: 14, marginTop: 0 }}>
+              Drop 1–5 phone photos of your pet, partner, or crew. You approve every still frame before motion begins.
+            </p>
+
+            <label className="ps-label">Star&apos;s Name</label>
+            <input
+              className="ps-input"
+              value={subjectName}
+              onChange={(e) => setSubjectName(e.target.value)}
+              placeholder="e.g. Barnaby the Frenchie (or Mia & Jordan)"
+              required
+            />
+
+            <label className="ps-label">Fun Detail or Costume Note (Optional)</label>
+            <input
+              className="ps-input"
+              value={subjectNotes}
+              onChange={(e) => setSubjectNotes(e.target.value)}
+              placeholder="e.g. tiny detective trench coat and red collar"
+            />
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div>
-                <label>Star Name</label>
-                <input
-                  placeholder="e.g., Mochi the Corgi, Maya & Jordan"
-                  value={subjectName}
-                  onChange={(e) => setSubjectName(e.target.value)}
-                />
+                <label className="ps-label">Screen Format</label>
+                <select
+                  className="ps-select"
+                  value={aspectRatio}
+                  onChange={(e) => setAspectRatio(e.target.value as "9:16" | "16:9")}
+                >
+                  <option value="9:16">9:16 Vertical Reels / TikTok</option>
+                  <option value="16:9">16:9 Widescreen Cinema TV</option>
+                </select>
               </div>
               <div>
-                <label>Optional Details to Preserve</label>
-                <input
-                  placeholder="e.g., white forehead blaze, red scarf, big grin"
-                  value={subjectNotes}
-                  onChange={(e) => setSubjectNotes(e.target.value)}
-                />
+                <label className="ps-label">Movie Score</label>
+                <select
+                  className="ps-select"
+                  value={selectedAudioTrack}
+                  onChange={(e) => setSelectedAudioTrack(e.target.value)}
+                >
+                  {(state?.audioTracks || []).map((tr) => (
+                    <option key={tr.id} value={tr.filename}>
+                      {tr.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
-            <label>Photos (Drag & Drop or Click)</label>
+            <label className="ps-label">Upload Photos (Drag &amp; Drop)</label>
             <div
-              className={`rc-dropzone ${isDragging ? "dragging" : ""}`}
+              className={`ps-dropzone ${isDragging ? "dragging" : ""}`}
               onClick={() => fileInputRef.current?.click()}
               onDragOver={(e) => {
                 e.preventDefault();
@@ -675,133 +565,138 @@ export default function PopcornSnapProdPage() {
               onDrop={(e) => {
                 e.preventDefault();
                 setIsDragging(false);
-                void addFiles(e.dataTransfer.files);
+                if (e.dataTransfer.files?.length) void ingestFiles(e.dataTransfer.files);
               }}
             >
+              <div style={{ fontWeight: 700, fontSize: 14 }}>
+                {uploadedPhotos.length > 0
+                  ? `${uploadedPhotos.length} photo(s) ready — drop more or click to change`
+                  : "Drop your photos right here, or click to browse"}
+              </div>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
                 multiple
-                hidden
-                onChange={(e) => void addFiles(e.target.files)}
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  if (e.target.files?.length) {
+                    void ingestFiles(e.target.files);
+                    e.target.value = "";
+                  }
+                }}
               />
-              <strong>🍿 Drop photos here or click to browse</strong>
-              <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 4 }}>
-                Clear faces or pet markings in good light give the sharpest movie-star results.
-              </div>
             </div>
 
-            {uploadedPhotos.length > 0 && (
-              <div className="rc-thumbs">
-                {uploadedPhotos.map((p, idx) => (
-                  <div key={`${p.filename}-${idx}`} className="rc-thumb">
-                    <img src={p.dataUrl} alt={p.filename} />
-                    <button
-                      type="button"
-                      onClick={() => setUploadedPhotos((prev) => prev.filter((_, i) => i !== idx))}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
             <div style={{ marginTop: 18 }}>
-              <button type="submit" disabled={busy || !paidOrderId || uploadedPhotos.length === 0}>
-                {busy ? "Rolling Still Camera..." : "Generate My Movie Stills"}
+              <button type="submit" className="ps-btn-butter" disabled={busy}>
+                {busy ? "Developing Storyboard..." : "Develop Storyboard Frames"}
               </button>
             </div>
           </form>
-        </section>
 
-        {/* STEP 5 */}
-        {activeJob && (
-          <section id="step-approve" className="rc-card">
-            <span className="rc-eyebrow">Step 5 · Director&apos;s Cut & Premiere</span>
-            <h2>Pick Your Favorite Frames & Roll Camera</h2>
-            <p className="rc-sub">
-              Tap up to {maxClipsAllowed} favorite still(s) below, then hit Animate!
-            </p>
-
-            <div className="rc-still-grid">
-              {activeJob.candidateStills.map((st) => {
-                const isSelected = selectedStills.includes(st.id);
-                return (
-                  <button
-                    type="button"
-                    key={st.id}
-                    className={`rc-still-tile ${activeIsWide ? "wide" : ""} ${isSelected ? "selected" : ""}`}
-                    onClick={() => toggleStill(st.id)}
-                  >
-                    <img src={st.publicUrl} alt={st.angleLabel} />
-                    <div className="rc-still-meta">
-                      <strong>{isSelected ? "STARRING · " : ""}</strong>
-                      {st.angleLabel}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              className="butter-btn"
-              disabled={busy || !paidOrderId || selectedStills.length === 0}
-              onClick={() => handleAnimate(activeJob.id)}
-            >
-              {busy ? "Rolling Camera..." : `🎬 Animate ${selectedStills.length} Selected Frame(s)`}
-            </button>
-
-            {isAnimating ? (
-              <div style={{ marginTop: 20 }}>
-                <div className="rc-placeholder">
-                  <div className="rc-spinner" />
-                  <div style={{ fontWeight: 700, fontSize: 15 }}>{WITTY_STATUS[wittyIndex]}</div>
-                  <div className="rc-progress">
-                    <div style={{ width: `${progressPct}%` }} />
-                  </div>
-                  <div style={{ fontSize: 12.5, color: "var(--muted)" }}>
-                    {pendingDone}/{pendingTotal} scene(s) ready · Elapsed {elapsedSec}s
-                  </div>
-                </div>
+          <div>
+            <h3 style={{ fontFamily: "var(--font-display)", fontSize: 24, marginTop: 0 }}>
+              Screening Room &amp; Frame Approval
+            </h3>
+            {!activeJob ? (
+              <div
+                style={{
+                  borderRadius: 18,
+                  padding: 28,
+                  border: "1px dashed rgba(255, 247, 232, 0.2)",
+                  color: "var(--muted)",
+                  fontSize: 14,
+                  lineHeight: 1.65
+                }}
+              >
+                Your storyboard contact frames and final animated movie premiere will appear right
+                here. Punch the complimentary <strong>$0 Free 5-Sec Preview</strong> ticket above to
+                test it immediately!
               </div>
             ) : (
-              activeJob.assembly && (
-                <div style={{ marginTop: 22, display: "flex", gap: 22, flexWrap: "wrap", alignItems: "flex-start" }}>
-                  <video
-                    controls
-                    playsInline
-                    style={{
-                      width: activeIsWide ? "min(100%, 560px)" : "min(100%, 300px)",
-                      borderRadius: 16,
-                      border: "2px solid rgba(255, 207, 86, 0.5)"
-                    }}
-                    src={activeJob.assembly.publicUrl}
-                  />
-                  <div>
-                    <h3 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 26 }}>
-                      🍿 Your Premiere Is Ready!
-                    </h3>
-                    <p style={{ color: "var(--muted)", fontSize: 14 }}>
-                      HD ({activeJob.assembly.resolution}) · {activeJob.assembly.durationSec}s with mixed movie score.
-                    </p>
-                    <a href={activeJob.assembly.publicUrl} download>
-                      <button type="button" className="butter-btn">Download Movie MP4</button>
-                    </a>
-                  </div>
+              <div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 10 }}>
+                  {activeJob.candidateStills.map((st) => {
+                    const sel = selectedStills.includes(st.id);
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => toggleStill(st.id)}
+                        style={{
+                          padding: 0,
+                          borderRadius: 12,
+                          overflow: "hidden",
+                          border: sel ? "3px solid var(--gold)" : "1px solid rgba(255,255,255,0.2)",
+                          background: "#090b16",
+                          color: "var(--cream)",
+                          cursor: "pointer"
+                        }}
+                      >
+                        <img src={st.publicUrl} alt={st.angleLabel} style={{ width: "100%", display: "block" }} />
+                        <div style={{ padding: "6px 8px", fontSize: 11 }}>
+                          {sel ? "★ " : ""}
+                          {st.angleLabel}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-              )
-            )}
-          </section>
-        )}
 
-        <footer className="rc-footer">
+                <div style={{ marginTop: 16 }}>
+                  <button
+                    type="button"
+                    className="ps-btn-butter"
+                    disabled={busy || isAnimating || selectedStills.length === 0}
+                    onClick={handleRenderMovie}
+                  >
+                    {isAnimating
+                      ? "Popping Your Mini-Movie..."
+                      : `Approve ${selectedStills.length} Frame(s) & Roll Premiere`}
+                  </button>
+                </div>
+
+                {activeJob.assembly && (
+                  <div style={{ marginTop: 20 }}>
+                    <video
+                      controls
+                      playsInline
+                      src={activeJob.assembly.publicUrl}
+                      style={{
+                        width: "100%",
+                        maxWidth: 420,
+                        borderRadius: 16,
+                        border: "2px solid var(--gold)"
+                      }}
+                    />
+                    <div style={{ marginTop: 10 }}>
+                      <a href={activeJob.assembly.publicUrl} download>
+                        <button type="button" className="ps-btn-butter">
+                          Download Movie MP4
+                        </button>
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <footer className="ps-footer">
+        <img
+          src="/brand/popcornsnap-logo.svg"
+          alt="PopcornSnap"
+          height={30}
+          style={{ display: "block", width: "auto" }}
+        />
+        <div>
           An <strong>NVESTED REALITY LLC</strong> product · © 2026 NVESTED REALITY LLC. All rights reserved. ·
           Support: <a href="mailto:admin@Nvestedreality.com">admin@Nvestedreality.com</a>
-        </footer>
-      </main>
-    </>
+        </div>
+      </footer>
+    </div>
   );
 }

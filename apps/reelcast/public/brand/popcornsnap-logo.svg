@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 48" fill="none">
+  <!-- Timeless 2-Shape Cinema Ticket + Popcorn Pop Silhouette (passes 16px & 1-color B&W test) -->
+  <g transform="rotate(-6 22 27)">
+    <path d="M4 17.5C4 15.6 5.6 14 7.5 14H34.5C36.4 14 38 15.6 38 17.5V22C35.8 22 34 23.8 34 26C34 28.2 35.8 30 38 30V35.5C38 37.4 36.4 39 34.5 39H7.5C5.6 39 4 37.4 4 35.5V30C6.2 30 8 28.2 8 26C8 23.8 6.2 22 4 22V17.5Z" fill="#FFF7E8"/>
+    <path d="M17.5 21L26.5 26.2L17.5 31.4V21Z" fill="#FF3B5C"/>
+  </g>
+  <path d="M37 4.5C39.8 4.5 41.9 6.4 42.1 8.9C44.4 9.3 46.1 11.2 46.1 13.6C46.1 16.3 43.8 18.4 41.1 18.4C39.8 19.7 37.5 19.9 35.9 18.7C33.5 18.7 31.6 16.7 31.6 14.3C31.6 12.6 32.5 11.1 33.9 10.3C33.8 7 35.1 4.5 37 4.5Z" fill="#FFCF56" stroke="#0C0E1D" stroke-width="2.2"/>
+  <!-- Bold Clean Poster Wordmark -->
+  <text x="60" y="33" fill="#FFF7E8" font-family="'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif" font-size="28" font-weight="800" letter-spacing="-0.03em">Popcorn<tspan fill="#FFCF56">Snap</tspan></text>
+</svg>

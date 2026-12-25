@@ -80,8 +80,8 @@ export default function RunwayStage3D({
     scene.fog = new THREE.FogExp2(0x050507, 0.042);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 2.35, 11.4);
-    camera.lookAt(0, 2.1, -3);
+    camera.position.set(0, 2.25, 10.6);
+    camera.lookAt(0, 2.2, -2.4);
 
     // Ambient + editorial studio key/rim lights
     scene.add(new THREE.AmbientLight(0xf6ede0, 0.42));
@@ -397,11 +397,11 @@ export default function RunwayStage3D({
 
       // Subtle front-row breathing & parallax camera
       camera.position.x = smoothMouseX * 1.45 + Math.sin(t * 0.35) * 0.18;
-      camera.position.y = 2.35 - smoothMouseY * 0.42 + Math.cos(t * 0.5) * 0.06;
-      camera.lookAt(smoothMouseX * 0.3, 2.25, -2.4);
+      camera.position.y = 2.25 - smoothMouseY * 0.38 + Math.cos(t * 0.5) * 0.06;
+      camera.lookAt(smoothMouseX * 0.25, 2.2, -2.4);
 
       // Gentle levitation on centerpiece runway screen
-      monolithGroup.position.y = 2.55 + Math.sin(t * 0.9) * 0.04;
+      monolithGroup.position.y = 2.35 + Math.sin(t * 0.9) * 0.04;
       monolithGroup.rotation.y = smoothMouseX * 0.05;
 
       // Sweeping overhead volumetric spotlights
@@ -423,11 +423,11 @@ export default function RunwayStage3D({
         const isFeatured = activeLookRef.current === idx;
         const targetX = isFeatured ? 0 : lf.baseX;
         const targetY = isFeatured
-          ? 2.45 + Math.sin(t * 0.9) * 0.04
+          ? 2.25 + Math.sin(t * 0.9) * 0.04
           : lf.baseY + Math.sin(t * 0.8 + lf.phase) * 0.09;
-        const targetZ = isFeatured ? 4.85 : lf.baseZ;
+        const targetZ = isFeatured ? 4.6 : lf.baseZ;
         const targetRotY = isFeatured ? smoothMouseX * 0.12 : lf.baseRotY;
-        const targetScale = isFeatured ? 1.32 : 0.92;
+        const targetScale = isFeatured ? 1.25 : 0.92;
 
         lf.group.position.x += (targetX - lf.group.position.x) * ease;
         lf.group.position.y += (targetY - lf.group.position.y) * ease;

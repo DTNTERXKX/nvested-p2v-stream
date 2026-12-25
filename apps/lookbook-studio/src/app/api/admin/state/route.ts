@@ -3,6 +3,7 @@ import {
   checkGeminiStatus,
   checkHiggsfieldStatus,
   checkSimpliGenStatus,
+  getAnalyticsSummary,
   listOrders,
   listShootJobs,
   listSubjectCards
@@ -37,6 +38,11 @@ export async function GET(req: Request) {
       higgsfield,
       simpligen
     },
+    pixels: {
+      gaIdConfigured: Boolean(process.env.NEXT_PUBLIC_GA_ID?.trim()),
+      metaPixelConfigured: Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim())
+    },
+    analytics: getAnalyticsSummary("b2b"),
     orders: listOrders("b2b"),
     subjects: listSubjectCards("b2b"),
     shoots: listShootJobs("b2b")

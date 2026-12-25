@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AudioTrackOption, PricingTier } from "@p2v/core";
 import RunwayStage3D from "../components/RunwayStage3D";
+import { trackRunwayEvent } from "../components/AnalyticsScripts";
 
 interface PublicTemplate {
   id: string;
@@ -193,6 +194,10 @@ export default function RunwayLoomMasterpiecePage() {
               const verified = (await vRes.json()) as { order: PublicOrder };
               setPaidOrderId(verified.order.id);
               setMaxClipsAllowed(verified.order.maxClips);
+              trackRunwayEvent("checkout_complete", {
+                orderId: verified.order.id,
+                planId: verified.order.planId
+              });
               setNotice(`Atelier Pass active (${verified.order.planName}). Drop your garment flat-lays below.`);
             }
           } catch {
@@ -254,11 +259,13 @@ export default function RunwayLoomMasterpiecePage() {
     if (showAudioOn) {
       audio.pause();
       setShowAudioOn(false);
+      trackRunwayEvent("audio_toggle", { state: "off" });
     } else {
       audio.volume = 0.42;
       void audio.play().catch(() => {});
       setShowAudioOn(true);
       playShutterClick();
+      trackRunwayEvent("audio_toggle", { state: "on" });
     }
   }
 
@@ -282,6 +289,7 @@ export default function RunwayLoomMasterpiecePage() {
   async function handleCheckout(planId: string) {
     setBusy(true);
     setNotice("Opening secure RunwayLoom Atelier checkout...");
+    trackRunwayEvent("checkout_start", { planId });
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -359,6 +367,7 @@ export default function RunwayLoomMasterpiecePage() {
       setSelectedStills(
         shootData.shoot.candidateStills.slice(0, maxClipsAllowed).map((s: { id: string }) => s.id)
       );
+      trackRunwayEvent("shoot_created", { templateId: selectedTemplateId, aspectRatio });
       setNotice("Contact sheet ready below — approve your favorite frames before motion renders.");
       await refresh();
     } catch (err) {
@@ -391,6 +400,7 @@ export default function RunwayLoomMasterpiecePage() {
       });
       if (!renRes.ok) throw new Error((await renRes.json()).error);
 
+      trackRunwayEvent("render_started", { jobId: activeJob.id, stills: selectedStills.length });
       setNotice("Runway film rendering — your HD master and 3-hook ad cuts will appear below automatically.");
       await refresh();
     } catch (err) {
@@ -412,130 +422,133 @@ export default function RunwayLoomMasterpiecePage() {
       <div className="rl-grain" aria-hidden="true" />
       <audio ref={showAudioRef} src="/api/audio/ad_pulse_bed.mp3" loop preload="none" />
 
-      {/* 1. FULL-BLEED THREE.JS PARIS FASHION WEEK CATWALK STAGE */}
-      <section className="rl-stage-hero">
-        <RunwayStage3D
-          flashPulse={flashPulse}
-          activeLookIndex={activeLookIdx}
-          onStrobe={() => triggerVisualStrobe(true)}
-        />
-        <div className="rl-stage-vignette" aria-hidden="true" />
-        <div className={`rl-flash-veil ${strobeFiring ? "firing" : ""}`} aria-hidden="true" />
-        <div className="rl-vf-corner rl-vf-tl" aria-hidden="true" />
-        <div className="rl-vf-corner rl-vf-tr" aria-hidden="true" />
-        <div className="rl-vf-corner rl-vf-bl" aria-hidden="true" />
-        <div className="rl-vf-corner rl-vf-br" aria-hidden="true" />
+      {/* 1. ARCHITECTURAL MASTHEAD + UNOBSTRUCTED 3D CATWALK STAGE + EDITORIAL HERO DECK */}
+      <header className="rl-topbar">
+        <a href="#" aria-label="RunwayLoom Home" style={{ display: "inline-flex", alignItems: "center" }}>
+          <img
+            src="/brand/runwayloom-logo.svg"
+            alt="RunwayLoom"
+            height={36}
+            style={{ display: "block", width: "auto" }}
+          />
+        </a>
+        <nav className="rl-nav">
+          <a href="#editorial-lookbook">Lookbook</a>
+          <a href="#atelier-studio">Backstage Studio</a>
+          <button type="button" className="rl-btn-ghost" onClick={handleManualStrobe}>
+            Flash Strobe
+          </button>
+          <button type="button" className="rl-btn-gold" onClick={toggleShowSound}>
+            {showAudioOn ? "Show Audio: Live" : "Enter Show · Sound On"}
+          </button>
+        </nav>
+      </header>
 
-        <header className="rl-topbar">
-          <a href="#" aria-label="RunwayLoom Home" style={{ display: "inline-flex", alignItems: "center" }}>
-            <img
-              src="/brand/runwayloom-logo.svg"
-              alt="RunwayLoom"
-              height={36}
-              style={{ display: "block", width: "auto" }}
-            />
-          </a>
-          <nav className="rl-nav">
-            <a href="#editorial-lookbook">Lookbook</a>
-            <a href="#atelier-studio">Backstage Studio</a>
-            <button type="button" className="rl-btn-ghost" onClick={handleManualStrobe}>
-              Flash Strobe
-            </button>
-            <button type="button" className="rl-btn-gold" onClick={toggleShowSound}>
-              {showAudioOn ? "Show Audio: Live" : "Enter Show · Sound On"}
-            </button>
-          </nav>
-        </header>
+      <section className="rl-stage-hero" aria-label="RunwayLoom 3D Catwalk Stage">
+        {/* Zone A: 100% Unobstructed Interactive 3D Runway Viewport */}
+        <div className="rl-stage-viewport">
+          <RunwayStage3D
+            flashPulse={flashPulse}
+            activeLookIndex={activeLookIdx}
+            onStrobe={() => triggerVisualStrobe(true)}
+          />
+          <div className="rl-stage-vignette" aria-hidden="true" />
+          <div className={`rl-flash-veil ${strobeFiring ? "firing" : ""}`} aria-hidden="true" />
+          <div className="rl-vf-corner rl-vf-tl" aria-hidden="true" />
+          <div className="rl-vf-corner rl-vf-tr" aria-hidden="true" />
+          <div className="rl-vf-corner rl-vf-bl" aria-hidden="true" />
+          <div className="rl-vf-corner rl-vf-br" aria-hidden="true" />
 
-        <div className="rl-hud-strip">
-          <span>
-            <span className="rl-rec-dot" />
-            LIVE RUNWAY STAGE · SEAT A1 · 4K 24FPS
-          </span>
-          <span>f/1.8 · 1/500 · ISO 400 · 50MM ANAMORPHIC</span>
+          <div className="rl-hud-strip">
+            <span>
+              <span className="rl-rec-dot" />
+              {activeLookIdx >= 0
+                ? `${RUNWAY_LOOKS[activeLookIdx].num} ON STAGE · ${RUNWAY_LOOKS[activeLookIdx].title.toUpperCase()}`
+                : "LIVE RUNWAY STAGE · SEAT A1 · 4K 24FPS"}
+            </span>
+            <span>
+              {activeLookIdx >= 0
+                ? RUNWAY_LOOKS[activeLookIdx].spec
+                : "f/1.8 · 1/500 · ISO 400 · 50MM ANAMORPHIC"}
+            </span>
+          </div>
         </div>
 
-        <div className="rl-hero-bottom">
-          <div className="rl-hero-copy">
-            <span className="rl-eyebrow">Autumn / Winter · Digital Couture Cinema</span>
-            <h1>
-              From flat-lay to <em>front row.</em>
-            </h1>
-            <p>
-              Step inside an upscale Paris photo studio without booking a crew. Upload one garment
-              flat-lay, approve every stitch and drape on your contact sheet, and walk out with
-              broadcast-mixed runway films and 3-hook paid social ads.
-            </p>
-            <div style={{ marginTop: 26, display: "flex", gap: 14, flexWrap: "wrap" }}>
-              <a href="#atelier-studio">
-                <button type="button" className="rl-btn-gold">
-                  Open Backstage Atelier
-                </button>
-              </a>
-              <a href="#editorial-lookbook">
-                <button type="button" className="rl-btn-ghost">
-                  Inspect 4 Signature Looks
-                </button>
-              </a>
-            </div>
-          </div>
-
-          <div className="rl-look-switcher">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                fontSize: 10,
-                letterSpacing: "0.24em",
-                textTransform: "uppercase",
-                color: "var(--gold)",
-                marginBottom: 8
-              }}
-            >
-              <span>Runway Queue</span>
-              {activeLookIdx >= 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setActiveLookIdx(-1)}
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    color: "var(--ivory)",
-                    fontSize: 10,
-                    letterSpacing: "0.18em",
-                    textTransform: "uppercase",
-                    cursor: "pointer",
-                    textDecoration: "underline",
-                    padding: 0
-                  }}
-                >
-                  Back to Film
-                </button>
-              ) : (
-                <span>LIVE FILM</span>
-              )}
-            </div>
-            {RUNWAY_LOOKS.map((look, idx) => (
+        {/* Docked Runway Queue Selector Bar — zero overlap with 3D frames */}
+        <div className="rl-queue-bar" role="tablist" aria-label="Runway Queue Selector">
+          <div className="rl-queue-inner">
+            <span className="rl-queue-label">Runway Queue</span>
+            <div className="rl-queue-tabs">
               <button
-                key={look.id}
                 type="button"
-                className={`rl-look-row ${activeLookIdx === idx ? "active" : ""}`}
+                role="tab"
+                aria-selected={activeLookIdx === -1}
+                className={`rl-queue-tab ${activeLookIdx === -1 ? "active" : ""}`}
                 onClick={() => {
-                  const next = activeLookIdx === idx ? -1 : idx;
-                  setActiveLookIdx(next);
-                  setSelectedTemplateId(look.id);
-                  handleManualStrobe();
+                  setActiveLookIdx(-1);
+                  trackRunwayEvent("look_select", { lookId: "live-film" });
                 }}
               >
-                <span>
-                  <strong>{look.num}</strong> · {look.title}
-                </span>
-                <span style={{ fontSize: 10, letterSpacing: "0.14em" }}>
-                  {activeLookIdx === idx ? "ON STAGE" : "SPOTLIGHT"}
-                </span>
+                <strong>LIVE FILM</strong> · Center Stage
               </button>
-            ))}
+              {RUNWAY_LOOKS.map((look, idx) => (
+                <button
+                  key={look.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeLookIdx === idx}
+                  className={`rl-queue-tab ${activeLookIdx === idx ? "active" : ""}`}
+                  onClick={() => {
+                    const next = activeLookIdx === idx ? -1 : idx;
+                    setActiveLookIdx(next);
+                    setSelectedTemplateId(look.id);
+                    handleManualStrobe();
+                    trackRunwayEvent("look_select", { lookId: next === -1 ? "live-film" : look.id });
+                  }}
+                >
+                  <strong>{look.num}</strong> · {look.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Zone B: Dedicated Obsidian Editorial Headline & CTA Deck (100% Contrast, Zero Stage Overlap) */}
+        <div className="rl-hero-deck">
+          <div className="rl-hero-deck-inner">
+            <div className="rl-hero-copy">
+              <span className="rl-eyebrow">Autumn / Winter · Digital Couture Cinema</span>
+              <h1>
+                From flat-lay to <em>front row.</em>
+              </h1>
+              <p>
+                Step inside an upscale Paris photo studio without booking a crew. Upload one garment
+                flat-lay, approve every stitch and drape on your contact sheet, and walk out with
+                broadcast-mixed runway films and 3-hook paid social ads.
+              </p>
+            </div>
+
+            <div className="rl-hero-actions">
+              <div className="rl-hero-cta-row">
+                <a href="#atelier-studio">
+                  <button type="button" className="rl-btn-gold">
+                    Open Backstage Atelier
+                  </button>
+                </a>
+                <a href="#editorial-lookbook">
+                  <button type="button" className="rl-btn-ghost">
+                    Inspect 4 Signature Looks
+                  </button>
+                </a>
+              </div>
+              <div className="rl-hero-specs">
+                <span>Still-First Contact Sheet</span>
+                <span>·</span>
+                <span>Zero Studio Crew</span>
+                <span>·</span>
+                <span>3-Hook Paid Social Matrix</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>

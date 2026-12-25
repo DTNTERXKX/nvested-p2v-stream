@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import AnalyticsScripts from "../components/AnalyticsScripts";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://runwayloom-prod.onrender.com"),
@@ -33,7 +34,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <AnalyticsScripts />
+        {children}
+      </body>
     </html>
   );
 }

@@ -228,3 +228,57 @@ export interface CheckoutSessionResult {
   orderId?: string;
   note: string;
 }
+
+export type AnalyticsEventType =
+  | "page_view"
+  | "look_select"
+  | "audio_toggle"
+  | "checkout_start"
+  | "checkout_complete"
+  | "shoot_created"
+  | "render_started";
+
+export interface AnalyticsEvent {
+  id: string;
+  surface: AppSurface;
+  event: AnalyticsEventType;
+  visitorId: string;
+  path: string;
+  referrer?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  meta?: Record<string, string | number>;
+  createdAt: string;
+}
+
+export interface AnalyticsSummary {
+  totalPageViews: number;
+  uniqueVisitors: number;
+  pageViews24h: number;
+  uniqueVisitors24h: number;
+  pageViews7d: number;
+  uniqueVisitors7d: number;
+  funnel: {
+    visitors: number;
+    lookInteractions: number;
+    checkoutStarts: number;
+    paidOrders: number;
+    shootsCreated: number;
+    rendersStarted: number;
+  };
+  conversionRates: {
+    visitorToCheckoutPct: number;
+    checkoutToPaidPct: number;
+    visitorToPaidPct: number;
+  };
+  topReferrers: Array<{ source: string; count: number }>;
+  topUtmCampaigns: Array<{ campaign: string; count: number }>;
+  dailySeries: Array<{
+    date: string;
+    views: number;
+    visitors: number;
+    checkouts: number;
+  }>;
+  recentEvents: AnalyticsEvent[];
+}

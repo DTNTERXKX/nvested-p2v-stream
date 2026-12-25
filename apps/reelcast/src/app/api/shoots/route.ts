@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   getSubjectCard,
+  recordAnalyticsEvent,
   startKeyframeShoot,
   verifyPaidOrder
 } from "@p2v/core";
@@ -19,6 +20,7 @@ export async function POST(req: Request) {
       subjectCardId?: string;
       templateId?: string;
       aspectRatio?: "9:16" | "16:9";
+      visitorId?: string;
     };
 
     if (!body.orderId) {
@@ -52,6 +54,14 @@ export async function POST(req: Request) {
       stillCountOverride: isFreePreview ? 1 : undefined,
       providerOverride: "gemini",
       aspectRatio: body.aspectRatio || "9:16"
+    });
+
+    recordAnalyticsEvent({
+      surface: "b2c",
+      event: "shoot_created",
+      visitorId: body.visitorId || "server",
+      path: "/api/shoots",
+      meta: { templateId: job.templateId, tier: job.tier, aspectRatio: job.aspectRatio || "9:16" }
     });
 
     return NextResponse.json({ shoot: job }, { status: 201 });

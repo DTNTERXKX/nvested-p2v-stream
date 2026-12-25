@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createPlanCheckout } from "@p2v/core";
+import { createPlanCheckout, recordAnalyticsEvent } from "@p2v/core";
 
 export const runtime = "nodejs";
 
@@ -20,12 +20,20 @@ function resolvePublicOrigin(req: Request, fallbackLocal: string): string {
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { planId?: string };
+    const body = (await req.json()) as { planId?: string; visitorId?: string };
+    const planId = body.planId || "b2c-pack-standard";
     const origin = resolvePublicOrigin(req, "http://localhost:3081");
     const result = await createPlanCheckout({
-      planId: body.planId || "b2c-pack-standard",
+      planId,
       successUrl: `${origin}/?checkout=success`,
       cancelUrl: `${origin}/?checkout=cancelled`
+    });
+    recordAnalyticsEvent({
+      surface: "b2c",
+      event: "checkout_start",
+      visitorId: body.visitorId || "server",
+      path: "/api/checkout",
+      meta: { planId, mode: result.mode, amountCents: result.amountCents }
     });
     return NextResponse.json({ checkout: result });
   } catch (err) {

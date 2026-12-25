@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { renderAndAssembleShoot, verifyPaidOrder } from "@p2v/core";
+import { recordAnalyticsEvent, renderAndAssembleShoot, verifyPaidOrder } from "@p2v/core";
 
 export const runtime = "nodejs";
 
@@ -17,6 +17,7 @@ export async function POST(
       orderId?: string;
       sessionId?: string;
       audioTrack?: string;
+      visitorId?: string;
     };
 
     if (!body.orderId) {
@@ -36,6 +37,13 @@ export async function POST(
     }
 
     const job = await renderAndAssembleShoot(id, "/api/media", "higgsfield", body.audioTrack);
+    recordAnalyticsEvent({
+      surface: "b2c",
+      event: "render_started",
+      visitorId: body.visitorId || "server",
+      path: `/api/shoots/${id}/render`,
+      meta: { shootId: id, templateId: job.templateId }
+    });
     return NextResponse.json({ shoot: job });
   } catch (err) {
     return NextResponse.json(
